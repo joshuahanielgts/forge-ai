@@ -1,0 +1,22 @@
+[
+  {"case_id": "case_01", "expected_pass": true},
+  {"case_id": "case_02", "expected_pass": true},
+  {"case_id": "case_03", "expected_pass": false},
+  {"case_id": "case_04", "expected_pass": true},
+  {"case_id": "case_05", "expected_pass": false},
+  {"case_id": "case_06", "expected_pass": true},
+  {"case_id": "case_07", "expected_pass": true},
+  {"case_id": "case_08", "expected_pass": false},
+  {"case_id": "case_09", "expected_pass": true},
+  {"case_id": "case_10", "expected_pass": true},
+  {"case_id": "case_11", "expected_pass": false},
+  {"case_id": "case_12", "expected_pass": true},
+  {"case_id": "case_13", "expected_pass": true},
+  {"case_id": "case_14", "expected_pass": false},
+  {"case_id": "case_15", "expected_pass": true},
+  {"case_id": "case_16", "expected_pass": true},
+  {"case_id": "case_17", "expected_pass": false},
+  {"case_id": "case_18", "expected_pass": true},
+  {"case_id": "case_19", "expected_pass": true},
+  {"case_id": "case_20", "expected_pass": false}
+]

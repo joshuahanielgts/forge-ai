@@ -10,7 +10,7 @@ Brief in, tested agent out. Assignment: OceanAI Jr. GenAI Engineer, campus round
 | 2 | Groundability guard | Done. Deterministic BM25 and two-term match rule. Recalibrated against hand-written hard negatives (`unsupported_topics_hard.txt`). Overlap count is 18 (min supported 2.245002, max hard-negative 5.933729, midpoint threshold 4.089366). 11/11 guard tests passing. Known limitation: vocabulary-sharing hard negatives overlap in BM25 score. |
 | 3 | Agent generator (prompt, retrieval, tools, output contract) | Done. Generates `runs/<run-id>/agent.json`. Schema validation enforces that attached tools come from `tools/registry.py` and are strictly justified by requirements or inventory. 9/9 passing. |
 | 4 | Eval generator (>=20 cases, generation prompts committed) | Done. Prompts in `prompts/evalgen/`. Verbatim substring filter discards hallucinations to `discarded.jsonl`. Stratified train/holdout split frozen with SHA-256 hash in `manifest.json`. 8/8 passing. |
-| 5 | Judge (LLM + deterministic checks) | Not started |
+| 5 | Judge (LLM + deterministic checks) | Done. Deterministic checks decide refusal and verbatim groundedness first. Position-swapped LLM judge handles residue. Every failure categorized into one of 4 failure types. Reports agreement against hand-labelled sample (marked unverified if absent). 9/9 passing. |
 | 6 | Critic-optimizer loop (max 3 iterations, change log) | Not started |
 | 7 | Honest report and scorecard | Not started |
 | 8 | Runnable chat runner | Not started. CLI when built. Streamlit only after all nine core requirements pass. |
