@@ -60,47 +60,76 @@ def read_topics(path) -> list[str]:
 
 
 def calibrate(docs_dir, supported_path, unsupported_path) -> dict:
-    """Pick the cutoff that mislabels the fewest fixture topics.
+    """Calibrate against supported topics and hand-written hard negatives.
 
-    When a gap exists, the cutoff is the midpoint between the highest
-    unsupported score and the lowest supported score. Overlap count is how
-    many labelled topics sit inside the crossing band.
+    The threshold is always the midpoint between the lowest supported score
+    and highest hard-negative score. Any overlap is reported, not optimized
+    away. The term rule is measured independently of the score threshold.
     """
     supported = read_topics(supported_path)
     unsupported = read_topics(unsupported_path)
     if len(supported) < 10 or len(unsupported) < 10:
         raise GuardError("calibration lists need at least 10 topics each")
     index = _index_for(docs_dir)
-    supported_rows = [(topic, _best(index, decompose(topic))[0]) for topic in supported]
-    unsupported_rows = [(topic, _best(index, decompose(topic))[0]) for topic in unsupported]
-    supported_scores = [score for _, score in supported_rows]
-    unsupported_scores = [score for _, score in unsupported_rows]
+    supported_rows = [(topic, *_best(index, decompose(topic))) for topic in supported]
+    unsupported_rows = [(topic, *_best(index, decompose(topic))) for topic in unsupported]
+    supported_scores = [row[1] for row in supported_rows]
+    unsupported_scores = [row[1] for row in unsupported_rows]
     min_supported = min(supported_scores)
-    max_unsupported = max(unsupported_scores)
-    if max_unsupported < min_supported:
-        unseparated = []
-    else:
-        unseparated = (
-            [topic for topic, score in supported_rows if score <= max_unsupported]
-            + [topic for topic, score in unsupported_rows if score >= min_supported]
-        )
-    threshold = _best_threshold(supported_scores, unsupported_scores)
+    max_hard_negative = max(unsupported_scores)
+    overlap = max_hard_negative >= min_supported
+    unseparated = (
+        [row[0] for row in supported_rows if row[1] <= max_hard_negative]
+        + [row[0] for row in unsupported_rows if row[1] >= min_supported]
+    ) if overlap else []
+    threshold = (min_supported + max_hard_negative) / 2.0
+    term_rule_caught = [
+        row[0] for row in unsupported_rows
+        if row[3] < 2
+    ]
+    additionally_caught = [
+        row[0] for row in unsupported_rows
+        if row[1] >= threshold and row[3] < 2
+    ]
+    failures = [
+        row[0] for row in unsupported_rows
+        if row[1] >= threshold and row[3] >= 2
+    ]
     return {
         "threshold": threshold,
         "min_supported_score": min_supported,
-        "max_unsupported_score": max_unsupported,
+        "max_unsupported_score": max_hard_negative,
+        "max_hard_negative_score": max_hard_negative,
         "overlap_count": len(unseparated),
         "unseparated": unseparated,
+        "hard_negative_count": len(unsupported_rows),
+        "hard_negatives_caught_by_two_term_rule": len(term_rule_caught),
+        "hard_negatives_additionally_caught_by_two_term_rule": len(additionally_caught),
+        "hard_negative_failures": failures,
+        "known_limitation": (
+            "Supported topics and hard negatives overlap in BM25 score; "
+            "some hard negatives may still be classified as supported."
+            if overlap else None
+        ),
     }
 
 
 def format_separation(stats: dict) -> str:
     lines = [
         f"min_supported_score={stats['min_supported_score']}",
-        f"max_unsupported_score={stats['max_unsupported_score']}",
+        f"max_hard_negative_score={stats['max_hard_negative_score']}",
         f"overlap_count={stats['overlap_count']}",
         f"threshold={stats['threshold']}",
+        f"hard_negative_count={stats['hard_negative_count']}",
+        "hard_negatives_caught_by_two_term_rule="
+        f"{stats['hard_negatives_caught_by_two_term_rule']}",
+        "hard_negatives_additionally_caught_by_two_term_rule="
+        f"{stats['hard_negatives_additionally_caught_by_two_term_rule']}",
     ]
+    if stats.get("known_limitation"):
+        lines.append("known_limitation=" + stats["known_limitation"])
+    if stats.get("hard_negative_failures"):
+        lines.append("hard_negative_failures=" + " | ".join(stats["hard_negative_failures"]))
     if stats.get("unseparated"):
         lines.append("unseparated=" + " | ".join(stats["unseparated"]))
     return "\n".join(lines)
@@ -117,13 +146,15 @@ def evaluate(requirements, docs_dir, threshold, accept_gaps=()) -> dict:
         if not isinstance(topic, str):
             raise GuardError("each must-answer topic must be a string")
         query = decompose(topic)
-        score, chunk_id = _best(index, query)
-        status = "unsupported" if score < threshold else "supported"
+        score, chunk_id, matched_term_count, matched_terms = _best(index, query)
+        status = "supported" if score >= threshold and matched_term_count >= 2 else "unsupported"
         topics.append({
             "topic": topic,
             "query": query,
             "score": score,
             "chunk_id": chunk_id,
+            "matched_term_count": matched_term_count,
+            "matched_terms": matched_terms,
             "status": status,
             "gap_accepted": status == "unsupported" and topic.strip() in accepted,
         })
@@ -142,6 +173,17 @@ def run_guard(requirements_path, docs_dir, run_id, runs_dir="runs", threshold_pa
     _check_run_id(run_id)
     requirements = _read_json(requirements_path)
     report = evaluate(requirements, docs_dir, load_threshold(threshold_path), accept_gaps)
+    root = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
+    calibration = calibrate(
+        root / "corpus",
+        root / "supported_topics.txt",
+        root / "unsupported_topics_hard.txt",
+    )
+    report["calibration"] = calibration
+    report["known_limitations"] = (
+        [calibration["known_limitation"]]
+        if calibration["known_limitation"] else []
+    )
     directory = Path(runs_dir) / run_id
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "groundability.json").write_text(
@@ -169,7 +211,7 @@ def main(argv=None) -> int:
             stats = calibrate(
                 root / "corpus",
                 root / "supported_topics.txt",
-                root / "unsupported_topics.txt",
+                root / "unsupported_topics_hard.txt",
             )
             print(format_separation(stats))
             return 0
@@ -198,40 +240,18 @@ def _index_for(docs_dir):
 
 def _best(index: BM25Index, query: str):
     if not query:
-        return 0.0, None
+        return 0.0, None, 0, []
     result = index.search(query, top_k=1)
     if result.status != "ok" or not result.hits:
-        return 0.0, None
+        return 0.0, None, 0, []
     hit = result.hits[0]
-    return float(hit.score), f"{Path(hit.source).name}#{hit.index}"
-
-
-def _best_threshold(supported_scores, unsupported_scores) -> float:
-    """Minimize mislabels. Break ties by the larger gap around the cutoff."""
-    observed = sorted(set(supported_scores) | set(unsupported_scores))
-    candidates = []
-    for left, right in zip(observed, observed[1:]):
-        candidates.append((left + right) / 2.0)
-    if not candidates:
-        candidates.append(observed[0] if observed else 0.0)
-    best_threshold = candidates[0]
-    best_errors = None
-    best_margin = None
-    for threshold in candidates:
-        errors = (
-            sum(score < threshold for score in supported_scores)
-            + sum(score >= threshold for score in unsupported_scores)
-        )
-        margin = min(abs(score - threshold) for score in observed)
-        if (
-            best_errors is None
-            or errors < best_errors
-            or (errors == best_errors and margin > best_margin)
-        ):
-            best_threshold = threshold
-            best_errors = errors
-            best_margin = margin
-    return best_threshold
+    matched_terms = sorted(set(query.split()) & set(tokenize(hit.text)))
+    return (
+        float(hit.score),
+        f"{Path(hit.source).name}#{hit.index}",
+        len(matched_terms),
+        matched_terms,
+    )
 
 
 def _read_json(path):

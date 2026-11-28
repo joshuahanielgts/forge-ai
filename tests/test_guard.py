@@ -136,5 +136,46 @@ class RunTests(unittest.TestCase):
         self.assertEqual(report["topics"][0]["score"], 0.0)
 
 
+class HardNegativeTests(unittest.TestCase):
+    def test_recalibration_with_hard_negatives_reports_overlap(self):
+        stats = calibrate(CORPUS, FIXTURES / "supported_topics.txt", FIXTURES / "unsupported_topics_hard.txt")
+        self.assertGreaterEqual(len((FIXTURES / "unsupported_topics_hard.txt").read_text(encoding="utf-8").splitlines()), 10)
+        self.assertAlmostEqual(stats["min_supported_score"], 2.245001920848362)
+        self.assertAlmostEqual(stats["max_hard_negative_score"], 5.933729242305885)
+        self.assertEqual(stats["overlap_count"], 18)
+        self.assertAlmostEqual(stats["threshold"], 4.089365581577123)
+        self.assertIsNotNone(stats["known_limitation"])
+        self.assertEqual(stats["hard_negatives_caught_by_two_term_rule"], 6)
+        self.assertEqual(len(stats["hard_negative_failures"]), 4)
+
+    def test_two_term_rule_rejects_single_term_match(self):
+        # "alphaquartz maintenance schedule" matches "alphaquartz" in archive_north.txt (score > 0),
+        # but only 1 non-stopword term matches, so it must be flagged unsupported.
+        report = evaluate(
+            {"must_answer": ["alphaquartz maintenance schedule"]},
+            CORPUS,
+            0.5,
+        )
+        row = report["topics"][0]
+        self.assertEqual(row["matched_term_count"], 1)
+        self.assertEqual(row["matched_terms"], ["alphaquartz"])
+        self.assertEqual(row["status"], "unsupported")
+        self.assertTrue(report["stopped"])
+
+    def test_hard_negatives_rejected_or_flagged(self):
+        # Test evaluation of hard negatives with the two-term rule and calibrated threshold
+        threshold = 4.089365581577123
+        lines = (FIXTURES / "unsupported_topics_hard.txt").read_text(encoding="utf-8").splitlines()
+        report = evaluate({"must_answer": lines}, CORPUS, threshold)
+        unsupported = [row for row in report["topics"] if row["status"] == "unsupported"]
+        # 6 caught by two-term rule + 2 caught by score < threshold = 8 rejected/flagged
+        self.assertEqual(len(unsupported), 8)
+        # Topics with < 2 matched terms are all caught
+        single_term_rows = [row for row in report["topics"] if row["matched_term_count"] < 2]
+        self.assertEqual(len(single_term_rows), 6)
+        for row in single_term_rows:
+            self.assertEqual(row["status"], "unsupported")
+
+
 if __name__ == "__main__":
     unittest.main()
