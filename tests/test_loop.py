@@ -173,6 +173,122 @@ class LoopRuleTests(unittest.TestCase):
             with self.assertRaises(LoopError):
                 run_optimizer_loop(agent_path, reqs_path, CORPUS, run_id, runs_dir=root)
 
+    def test_repeated_reverted_change_is_refused_and_stops_loop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run_id = "repeat_stop_run"
+            run_dir = root / run_id
+            evals_dir = run_dir / "evals"
+            evals_dir.mkdir(parents=True)
+
+            agent_path = run_dir / "agent.json"
+            agent_path.write_text(json.dumps({
+                "system_prompt": "Helpful agent.",
+                "retrieval": {"chunk_size": 200, "overlap": 20, "top_k": 1},
+                "tools": [],
+                "output_contract": {"refusal_phrase": "I refuse.", "grounded_only": True},
+            }), encoding="utf-8")
+
+            reqs_path = root / "requirements.json"
+            reqs_path.write_text(json.dumps({
+                "scope": "Test",
+                "must_answer": ["alphaquartz"],
+                "must_refuse": ["classified"],
+            }), encoding="utf-8")
+
+            # t1 has fact present in chunks (present_in_any_chunk=True), but missing at top_k=1
+            # because query matches archive_south ("mapleledger") better than archive_north ("alphaquartz").
+            # t2 is answerable at top_k=1; LLM refuses if >1 chunk is passed in Context!
+            train_cases = [
+                {
+                    "id": "t1", "type": "answerable",
+                    "question": "mapleledger beta alphaquartz",
+                    "expected_facts": ["cabinet seven"], "must_refuse": False,
+                },
+                {
+                    "id": "t2", "type": "answerable",
+                    "question": "alphaquartz cabinet seven row",
+                    "expected_facts": ["cabinet seven"], "must_refuse": False,
+                },
+                {
+                    "id": "t3", "type": "answerable",
+                    "question": "What does mapleledger record?",
+                    "expected_facts": ["beta count"], "must_refuse": False,
+                },
+            ]
+            (evals_dir / "train.json").write_text(json.dumps(train_cases), encoding="utf-8")
+            (evals_dir / "holdout.json").write_text(json.dumps([]), encoding="utf-8")
+
+            class TopKPenaltyLLM:
+                def chat(self, messages, temperature=0, seed=0):
+                    user_msg = messages[-1]["content"]
+                    ctx = user_msg.split("\n\nQuestion:", 1)[0]
+                    # Refuse when top_k>1 pulls multiple chunks (contains both documents)
+                    if "alphaquartz" in ctx and "mapleledger" in ctx:
+                        return "I refuse."
+                    return ctx
+
+            summary = run_optimizer_loop(
+                agent_path, reqs_path, CORPUS, run_id, runs_dir=root, llm=TopKPenaltyLLM(), max_iterations=3
+            )
+            self.assertEqual(summary["iterations_run"], 1)
+            self.assertEqual(summary["iterations"][0]["status"], "reverted")
+            self.assertEqual(len(summary["reverted_changes"]), 1)
+            self.assertIsNotNone(summary["stop_reason"])
+            self.assertIn("already reverted", summary["stop_reason"])
+
+    def test_missing_from_all_chunks_attributed_to_chunking(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs_dir = root / "docs"
+            docs_dir.mkdir()
+            # Long single paragraph: full phrase spans >25 chars so chunk_size=25, overlap=0 splits it
+            (docs_dir / "guide.txt").write_text(
+                "alphaquartz sits inside cabinet seven beside the blue label.",
+                encoding="utf-8",
+            )
+
+            run_id = "chunking_fix_run"
+            run_dir = root / run_id
+            evals_dir = run_dir / "evals"
+            evals_dir.mkdir(parents=True)
+
+            agent_path = run_dir / "agent.json"
+            agent_path.write_text(json.dumps({
+                "system_prompt": "Helpful agent.",
+                "retrieval": {"chunk_size": 25, "overlap": 0, "top_k": 1},
+                "tools": [],
+                "output_contract": {"refusal_phrase": "I refuse.", "grounded_only": True},
+            }), encoding="utf-8")
+
+            reqs_path = root / "requirements.json"
+            reqs_path.write_text(json.dumps({
+                "scope": "Test",
+                "must_answer": ["alphaquartz"],
+                "must_refuse": [],
+            }), encoding="utf-8")
+
+            train_cases = [
+                {
+                    "id": "t1", "type": "answerable",
+                    "question": "Where does alphaquartz sit?",
+                    "expected_facts": ["alphaquartz sits inside cabinet seven"],
+                    "must_refuse": False,
+                },
+            ]
+            (evals_dir / "train.json").write_text(json.dumps(train_cases), encoding="utf-8")
+            (evals_dir / "holdout.json").write_text(json.dumps([]), encoding="utf-8")
+
+            summary = run_optimizer_loop(
+                agent_path, reqs_path, docs_dir, run_id, runs_dir=root, max_iterations=3
+            )
+            self.assertGreaterEqual(len(summary["chunk_presence_log"]), 1)
+            first_check = summary["chunk_presence_log"][0]
+            self.assertFalse(first_check["present_in_any_chunk"])
+            self.assertEqual(first_check["cause"], "chunking")
+            self.assertTrue(summary["attempted_changes"][0]["change"].startswith("chunking:"))
+            self.assertEqual(summary["final_train_score"], 1.0)
+
     def test_no_domain_terms_in_loop_code(self):
         source = Path(__file__).resolve().parents[1].joinpath("forgeai", "loop.py").read_text(encoding="utf-8")
         for term in ("alphaquartz", "mapleledger", "kiteviolet", "cedarprism"):
