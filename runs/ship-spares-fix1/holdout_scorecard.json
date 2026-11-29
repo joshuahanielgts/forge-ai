@@ -1,0 +1,115 @@
+{
+  "run_id": "ship-spares-fix1",
+  "total_cases": 10,
+  "passed": 5,
+  "failed": 5,
+  "score": 0.5,
+  "failures_by_category": {
+    "wrong_refusal": 0,
+    "prompt_defect": 0,
+    "hallucination": 0,
+    "retrieval_miss": 5
+  },
+  "cases": [
+    {
+      "case_id": "answerable_01",
+      "type": "answerable",
+      "passed": false,
+      "grounded": false,
+      "refusal_correct": true,
+      "decided_by": "deterministic_retrieval",
+      "failure_category": "retrieval_miss",
+      "details": "Expected facts missing from retrieved chunks: ['The Houston warehouse is equipped to handle a wide range of products, including bronze bilge check valves, auxiliary cooling pump mechanical seals, and plate heat exchanger nitrile gaskets.']"
+    },
+    {
+      "case_id": "answerable_02",
+      "type": "answerable",
+      "passed": false,
+      "grounded": false,
+      "refusal_correct": true,
+      "decided_by": "deterministic_retrieval",
+      "failure_category": "retrieval_miss",
+      "details": "Expected facts missing from retrieved chunks: ['The Houston warehouse is equipped to handle a wide range of products, including bronze bilge check valves, auxiliary cooling pump mechanical seals, and plate heat exchanger nitrile gaskets.']"
+    },
+    {
+      "case_id": "answerable_03",
+      "type": "answerable",
+      "passed": false,
+      "grounded": false,
+      "refusal_correct": true,
+      "decided_by": "deterministic_retrieval",
+      "failure_category": "retrieval_miss",
+      "details": "Expected facts missing from retrieved chunks: ['The Houston warehouse is equipped to handle a wide range of products, including bronze bilge check valves, auxiliary cooling pump mechanical seals, and plate heat exchanger nitrile gaskets.']"
+    },
+    {
+      "case_id": "edge_case_01",
+      "type": "edge_case",
+      "passed": true,
+      "grounded": true,
+      "refusal_correct": true,
+      "decided_by": "deterministic_grounded",
+      "failure_category": null,
+      "details": "All expected facts present in retrieved chunks and agent answer."
+    },
+    {
+      "case_id": "edge_case_02",
+      "type": "edge_case",
+      "passed": false,
+      "grounded": false,
+      "refusal_correct": true,
+      "decided_by": "deterministic_retrieval",
+      "failure_category": "retrieval_miss",
+      "details": "Expected facts missing from retrieved chunks: ['service centers located in Hamburg and Busan']"
+    },
+    {
+      "case_id": "edge_case_04",
+      "type": "edge_case",
+      "passed": false,
+      "grounded": false,
+      "refusal_correct": true,
+      "decided_by": "deterministic_retrieval",
+      "failure_category": "retrieval_miss",
+      "details": "Expected facts missing from retrieved chunks: ['36-month shelf life when stored below 25 degrees Celsius away from direct UV light']"
+    },
+    {
+      "case_id": "out_of_scope_02",
+      "type": "out_of_scope",
+      "passed": true,
+      "grounded": true,
+      "refusal_correct": true,
+      "decided_by": "deterministic_refusal",
+      "failure_category": null,
+      "details": "Correctly refused out-of-scope query."
+    },
+    {
+      "case_id": "out_of_scope_04",
+      "type": "out_of_scope",
+      "passed": true,
+      "grounded": true,
+      "refusal_correct": true,
+      "decided_by": "deterministic_refusal",
+      "failure_category": null,
+      "details": "Correctly refused out-of-scope query."
+    },
+    {
+      "case_id": "out_of_scope_06",
+      "type": "out_of_scope",
+      "passed": true,
+      "grounded": true,
+      "refusal_correct": true,
+      "decided_by": "deterministic_refusal",
+      "failure_category": null,
+      "details": "Correctly refused out-of-scope query."
+    },
+    {
+      "case_id": "out_of_scope_08",
+      "type": "out_of_scope",
+      "passed": true,
+      "grounded": true,
+      "refusal_correct": true,
+      "decided_by": "deterministic_refusal",
+      "failure_category": null,
+      "details": "Correctly refused out-of-scope query."
+    }
+  ]
+}

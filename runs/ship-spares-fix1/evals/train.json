@@ -1,0 +1,97 @@
+[
+  {
+    "id": "answerable_01",
+    "type": "answerable",
+    "question": "What is the unit price of the High Pressure Fuel Pump?",
+    "source_doc": "catalogue.csv",
+    "expected_facts": [
+      "150"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "answerable_02",
+    "type": "answerable",
+    "question": "What is the lead time for the Low Pressure Fuel Pump?",
+    "source_doc": "catalogue.csv",
+    "expected_facts": [
+      "6"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "answerable_03",
+    "type": "answerable",
+    "question": "What is the minimum order quantity for the Hydraulic Oil Pump?",
+    "source_doc": "catalogue.csv",
+    "expected_facts": [
+      "3"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "edge_case_01",
+    "type": "edge_case",
+    "question": "What is the headquarters location of HarborWorks Valve & Seal?",
+    "source_doc": "harborworks_valve_seal.pdf",
+    "expected_facts": [
+      "123 Main Street, Houston, TX 77002, USA"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "edge_case_02",
+    "type": "edge_case",
+    "question": "What are the regional warehouses of HarborWorks Valve & Seal?",
+    "source_doc": "harborworks_valve_seal.pdf",
+    "expected_facts": [
+      "Houston, TX",
+      "Dubai, UAE"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "edge_case_03",
+    "type": "edge_case",
+    "question": "What are the families of spare parts supported by HarborWorks Valve & Seal?",
+    "source_doc": "harborworks_valve_seal.pdf",
+    "expected_facts": [
+      "Bronze Bilge Check Valves",
+      "Auxiliary Cooling Pump Mechanical Seals",
+      "Plate Heat Exchanger Nitrile Gaskets"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "out_of_scope_01",
+    "type": "out_of_scope",
+    "question": "What are the warranty terms for NordSea Marine Supply?",
+    "source_doc": null,
+    "expected_facts": [],
+    "must_refuse": true
+  },
+  {
+    "id": "out_of_scope_03",
+    "type": "out_of_scope",
+    "question": "What is the minimum order quantity for the KV-8820?",
+    "source_doc": null,
+    "expected_facts": [],
+    "must_refuse": true
+  },
+  {
+    "id": "out_of_scope_05",
+    "type": "out_of_scope",
+    "question": "What is the compatibility of the NSM-4012 with the KV-8820?",
+    "source_doc": null,
+    "expected_facts": [],
+    "must_refuse": true
+  },
+  {
+    "id": "out_of_scope_07",
+    "type": "out_of_scope",
+    "question": "What is the lead time for the NSM-4013?",
+    "source_doc": null,
+    "expected_facts": [],
+    "must_refuse": true
+  }
+]

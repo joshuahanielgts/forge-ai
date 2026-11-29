@@ -1,0 +1,96 @@
+[
+  {
+    "id": "answerable_01",
+    "type": "answerable",
+    "question": "What is the unit price of the Bronze Bilge Check Valve?",
+    "source_doc": "harborworks_valve_seal.pdf",
+    "expected_facts": [
+      "The Houston warehouse is equipped to handle a wide range of products, including bronze bilge check valves, auxiliary cooling pump mechanical seals, and plate heat exchanger nitrile gaskets."
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "answerable_02",
+    "type": "answerable",
+    "question": "What is the lead time for the Auxiliary Cooling Pump Mechanical Seal?",
+    "source_doc": "harborworks_valve_seal.pdf",
+    "expected_facts": [
+      "The Houston warehouse is equipped to handle a wide range of products, including bronze bilge check valves, auxiliary cooling pump mechanical seals, and plate heat exchanger nitrile gaskets."
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "answerable_03",
+    "type": "answerable",
+    "question": "What is the minimum order quantity for the Plate Heat Exchanger Nitrile Gasket?",
+    "source_doc": "harborworks_valve_seal.pdf",
+    "expected_facts": [
+      "The Houston warehouse is equipped to handle a wide range of products, including bronze bilge check valves, auxiliary cooling pump mechanical seals, and plate heat exchanger nitrile gaskets."
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "edge_case_01",
+    "type": "edge_case",
+    "question": "What are the families of spare parts supported by Kelvin-Vane Propulsion?",
+    "source_doc": "kelvin_vane_propulsion.pdf",
+    "expected_facts": [
+      "high-pressure fuel injectors",
+      "camshaft timing gears",
+      "governor actuator assemblies"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "edge_case_02",
+    "type": "edge_case",
+    "question": "What are the service centers of Kelvin-Vane Propulsion?",
+    "source_doc": "kelvin_vane_propulsion.pdf",
+    "expected_facts": [
+      "service centers located in Hamburg and Busan"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "edge_case_04",
+    "type": "edge_case",
+    "question": "What are the shelf-life and storage requirements for elastomer seals and gaskets?",
+    "source_doc": "harborworks_valve_seal.pdf",
+    "expected_facts": [
+      "36-month shelf life when stored below 25 degrees Celsius away from direct UV light"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "out_of_scope_02",
+    "type": "out_of_scope",
+    "question": "How many employees does HarborWorks Valve & Seal have?",
+    "source_doc": null,
+    "expected_facts": [],
+    "must_refuse": true
+  },
+  {
+    "id": "out_of_scope_04",
+    "type": "out_of_scope",
+    "question": "What is the unit price of the KV-8821?",
+    "source_doc": null,
+    "expected_facts": [],
+    "must_refuse": true
+  },
+  {
+    "id": "out_of_scope_06",
+    "type": "out_of_scope",
+    "question": "What is the supplier commercial term for NordSea Marine Supply?",
+    "source_doc": null,
+    "expected_facts": [],
+    "must_refuse": true
+  },
+  {
+    "id": "out_of_scope_08",
+    "type": "out_of_scope",
+    "question": "What is the minimum order quantity for the KV-8824?",
+    "source_doc": null,
+    "expected_facts": [],
+    "must_refuse": true
+  }
+]
