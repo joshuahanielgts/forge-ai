@@ -1,0 +1,12 @@
+part_number,part_name,category,manufacturer,unit_price_usd,lead_time_days,min_order_qty,compatibility
+NSM-4012,High Pressure Fuel Pump,auxiliary pump seals,NordSea Marine Supply,150,7,1,KV-8820,High Pressure Fuel Injector,Kelvin-Vane Propulsion,180,5,2
+NSM-4013,Low Pressure Fuel Pump,auxiliary pump seals,NordSea Marine Supply,120,6,1,KV-8821,High Pressure Fuel Injector,Kelvin-Vane Propulsion,170,4,2
+NSM-4014,Hydraulic Oil Pump,auxiliary pump seals,NordSea Marine Supply,100,5,1,KV-8822,Hydraulic Oil Pump,Kelvin-Vane Propulsion,160,3,2
+NSM-4015,Bilge Pump,auxiliary pump seals,NordSea Marine Supply,80,4,1,KV-8823,Bilge Valve,Kelvin-Vane Propulsion,150,2,2
+NSM-4016,Turbocharger Bearing,auxiliary pump seals,NordSea Marine Supply,140,6,1,KV-8824,Turbocharger Bearing,Kelvin-Vane Propulsion,130,5,2
+NSM-4017,Heat Exchanger Gasket,auxiliary pump seals,NordSea Marine Supply,90,4,1,KV-8825,Heat Exchanger Gasket,Kelvin-Vane Propulsion,120,3,2
+KVP-8820,Diesel Engine Fuel Pump,NordSea Marine Supply,160,7,1,KV-8826,Diesel Engine Fuel Pump,Kelvin-Vane Propulsion,150,5,2
+KVP-8821,Diesel Engine Fuel Pump,NordSea Marine Supply,140,6,1,KV-8827,Diesel Engine Fuel Pump,Kelvin-Vane Propulsion,130,4,2
+KVP-8822,Diesel Engine Fuel Pump,NordSea Marine Supply,120,5,1,KV-8828,Diesel Engine Fuel Pump,Kelvin-Vane Propulsion,110,3,2
+KVP-8823,Diesel Engine Fuel Pump,NordSea Marine Supply,100,4,1,KV-8829,Diesel Engine Fuel Pump,Kelvin-Vane Propulsion,90,2,2
+HWV-2105,Bilge Valve,auxiliary pump seals,HarborWorks Valve & Seal,110,3,1,KV-8830,Bilge Valve,HarborWorks Valve & Seal,100,2,2
