@@ -266,12 +266,17 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
 
     doc_names = list(doc_texts.keys())
     focus_names = [n for n in doc_names if n.lower() != "brief.txt"] or doc_names
-    reqs_summary = json.dumps({
+    full_reqs_summary = json.dumps({
         "scope": requirements.get("scope"),
         "audience": requirements.get("audience"),
         "tone": requirements.get("tone"),
         "must_answer": requirements.get("must_answer", []),
         "must_refuse": requirements.get("must_refuse", []),
+    }, indent=2)
+    doc_reqs_summary = json.dumps({
+        "scope": requirements.get("scope"),
+        "audience": requirements.get("audience"),
+        "tone": requirements.get("tone"),
     }, indent=2)
     prompt_template = (_PROMPTS / "generate.md").read_text(encoding="utf-8")
 
@@ -279,6 +284,8 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
         target = targets.get(case_type, 0)
         if target <= 0:
             continue
+
+        reqs_summary = full_reqs_summary if case_type == "out_of_scope" else doc_reqs_summary
 
         type_valid = []
         avoid_list: list[str] = []
