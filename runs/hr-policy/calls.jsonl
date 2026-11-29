@@ -1,0 +1,11 @@
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "ac7054719a40b7c079500217d0d2019e3d7f922e7902a19d97cdfef4d8deb9f0", "prompt_tokens": 331, "completion_tokens": 217, "latency_ms": 12281, "attempts": 1}
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "8a807698080ed6a6b02e75897f72fda9e28022fa158c8221fd2f6cfb7ea77e89", "prompt_tokens": 1431, "completion_tokens": 774, "latency_ms": 12014, "attempts": 1}
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "f70f73cdc56a989d0f67043cab920cd3152aa44454a6c08cede92fe32d9f84f0", "prompt_tokens": 1474, "completion_tokens": 1141, "latency_ms": 17005, "attempts": 1}
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "f719343613706cfc0bbc3ade5e376b1a76fc6436e97cc0a54124467f3249054e", "prompt_tokens": 1489, "completion_tokens": 1365, "latency_ms": 20389, "attempts": 1}
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "f719343613706cfc0bbc3ade5e376b1a76fc6436e97cc0a54124467f3249054e", "prompt_tokens": 1489, "completion_tokens": 1364, "latency_ms": 20546, "attempts": 1}
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "160e0efc7d5b394952fec8236cfbada49aa6b15074f1af2cd1468c581b857f6a", "prompt_tokens": 1496, "completion_tokens": 534, "latency_ms": 8633, "attempts": 1}
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "a3a02259a9941dca741cbb77be2c33b66e00011f270f8e07de411c4cce1cd80b", "prompt_tokens": 1431, "completion_tokens": 868, "latency_ms": 13552, "attempts": 1}
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "7c734ccbf6c962bd32518355363dbc0ee2a18ec22a78cf0c51cc4aa26ba72c05", "prompt_tokens": 1498, "completion_tokens": 1005, "latency_ms": 15707, "attempts": 1}
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "be661959e96ddfd3cde37e1a3f1df9692b84c9fe61bbcd60f1d2adaa3d528800", "prompt_tokens": 1511, "completion_tokens": 460, "latency_ms": 7601, "attempts": 1}
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "be661959e96ddfd3cde37e1a3f1df9692b84c9fe61bbcd60f1d2adaa3d528800", "prompt_tokens": 1511, "completion_tokens": 460, "latency_ms": 7020, "attempts": 1}
+{"model": "qwen2.5:3b-instruct", "prompt_hash": "d51d43edccce61dbea53d6055ff6071877e226d7f051ebc5903e81470e5b9506", "prompt_tokens": 864, "completion_tokens": 242, "latency_ms": 4043, "attempts": 1}

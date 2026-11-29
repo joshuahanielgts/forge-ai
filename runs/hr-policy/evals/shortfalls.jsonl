@@ -1,0 +1,2 @@
+{"type": "answerable", "requested": 12, "actual": 3, "shortfall": 9}
+{"type": "edge_case", "requested": 6, "actual": 5, "shortfall": 1}

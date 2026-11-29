@@ -1,0 +1,53 @@
+{
+  "brief": "I need an assistant that answers questions for Kentucky state employees about the Kentucky Personnel Cabinet employee handbook: leave, benefits, compensation, conduct and workplace policies. It must refuse questions about other states, private employers, and legal advice.",
+  "scope": "Answers questions about the Kentucky Personnel Cabinet employee handbook for Kentucky state employees",
+  "audience": "Kentucky state employees",
+  "tone": "Informative and professional",
+  "must_answer": [
+    "leave",
+    "benefits",
+    "compensation",
+    "conduct",
+    "workplace policies"
+  ],
+  "must_refuse": [
+    "questions about other states",
+    "questions about private employers",
+    "questions about legal advice"
+  ],
+  "questions": [
+    {
+      "question": "Is the document inventory limited to the 'EmployeeHandbook.pdf' file?",
+      "answer": null
+    },
+    {
+      "question": "Does the document inventory include any additional files or sections that should be considered?",
+      "answer": null
+    },
+    {
+      "question": "Are there any specific sections or pages within the 'EmployeeHandbook.pdf' that are more critical for answering questions?",
+      "answer": null
+    },
+    {
+      "question": "Is there any legal disclaimer or notice within the document that should be included in the assistant's responses?",
+      "answer": null
+    },
+    {
+      "question": "Should the assistant be able to provide links to external resources for more information on the topics covered in the handbook?",
+      "answer": null
+    }
+  ],
+  "questions_truncated": false,
+  "questions_dropped": 0,
+  "document_inventory": [
+    {
+      "name": "EmployeeHandbook.pdf",
+      "type": "pdf",
+      "bytes": 1484356,
+      "pages": 63,
+      "rows": null,
+      "error": null
+    }
+  ],
+  "checkpoint": "skipped"
+}

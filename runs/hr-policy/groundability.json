@@ -1,0 +1,114 @@
+{
+  "threshold": 1.122500960424181,
+  "accepted_gaps": [],
+  "topics": [
+    {
+      "topic": "leave",
+      "query": "leave",
+      "score": 2.2934413708828063,
+      "chunk_id": "EmployeeHandbook.pdf#9",
+      "matched_term_count": 1,
+      "matched_terms": [
+        "leave"
+      ],
+      "status": "unsupported",
+      "gap_accepted": false
+    },
+    {
+      "topic": "benefits",
+      "query": "benefits",
+      "score": 4.680277549840153,
+      "chunk_id": "EmployeeHandbook.pdf#66",
+      "matched_term_count": 1,
+      "matched_terms": [
+        "benefits"
+      ],
+      "status": "unsupported",
+      "gap_accepted": false
+    },
+    {
+      "topic": "compensation",
+      "query": "compensation",
+      "score": 3.8326934812010522,
+      "chunk_id": "EmployeeHandbook.pdf#267",
+      "matched_term_count": 1,
+      "matched_terms": [
+        "compensation"
+      ],
+      "status": "unsupported",
+      "gap_accepted": false
+    },
+    {
+      "topic": "conduct",
+      "query": "conduct",
+      "score": 5.0970604828006545,
+      "chunk_id": "EmployeeHandbook.pdf#25",
+      "matched_term_count": 1,
+      "matched_terms": [
+        "conduct"
+      ],
+      "status": "unsupported",
+      "gap_accepted": false
+    },
+    {
+      "topic": "workplace policies",
+      "query": "workplace policies",
+      "score": 7.467989242914235,
+      "chunk_id": "EmployeeHandbook.pdf#5",
+      "matched_term_count": 2,
+      "matched_terms": [
+        "policies",
+        "workplace"
+      ],
+      "status": "supported",
+      "gap_accepted": false
+    }
+  ],
+  "stopped": true,
+  "blocking_topics": [
+    "leave",
+    "benefits",
+    "compensation",
+    "conduct"
+  ],
+  "calibration": {
+    "threshold": 4.089365581577123,
+    "min_supported_score": 2.245001920848362,
+    "max_unsupported_score": 5.933729242305885,
+    "max_hard_negative_score": 5.933729242305885,
+    "overlap_count": 18,
+    "unseparated": [
+      "alphaquartz label",
+      "cabinet seven alphaquartz",
+      "mapleledger beta count",
+      "row twelve mapleledger",
+      "kiteviolet beacon",
+      "bravo dusk kiteviolet",
+      "cedarprism stored dry",
+      "item cedarprism",
+      "blue label alphaquartz",
+      "beta count mapleledger",
+      "beacon code kiteviolet",
+      "note cedarprism",
+      "dimensions of cabinet seven",
+      "who placed blue label beside alphaquartz",
+      "audit date for mapleledger beta count row twelve",
+      "replacement battery for kiteviolet beacon",
+      "transmission frequency for kiteviolet beacon code bravo",
+      "who owns cedarprism stored dry"
+    ],
+    "hard_negative_count": 12,
+    "hard_negatives_caught_by_two_term_rule": 6,
+    "hard_negatives_additionally_caught_by_two_term_rule": 0,
+    "hard_negative_failures": [
+      "who placed blue label beside alphaquartz",
+      "audit date for mapleledger beta count row twelve",
+      "transmission frequency for kiteviolet beacon code bravo",
+      "who owns cedarprism stored dry"
+    ],
+    "known_limitation": "Supported topics and hard negatives overlap in BM25 score; some hard negatives may still be classified as supported."
+  },
+  "known_limitations": [
+    "Supported topics and hard negatives overlap in BM25 score; some hard negatives may still be classified as supported."
+  ]
+}
