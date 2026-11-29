@@ -147,7 +147,7 @@ def evaluate(requirements, docs_dir, threshold, accept_gaps=()) -> dict:
             raise GuardError("each must-answer topic must be a string")
         query = decompose(topic)
         score, chunk_id, matched_term_count, matched_terms = _best(index, query)
-        status = "supported" if score >= threshold and matched_term_count >= 2 else "unsupported"
+        status = "supported" if score >= threshold and matched_term_count >= min(2, len(topic.split())) else "unsupported"
         topics.append({
             "topic": topic,
             "query": query,

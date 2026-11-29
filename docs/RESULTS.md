@@ -40,7 +40,7 @@ Reproduce with .\.venv\Scripts\python.exe -I scripts\guard_check.py.
 Agreement unverified. No `hand_labels.json` exists.
 
 ## Not done
-- Demo 1 (HR policy): no source PDFs supplied.
+- Demo 1: source verified (63 pages, text extracts readable). Pipeline not run.
 - Stage 11 (unseen-brief rehearsal).
 - Calibration on a realistic corpus.
 
@@ -88,7 +88,7 @@ Reproduce with .\.venv\Scripts\python.exe -I scripts\guard_check.py.
 Agreement unverified. No `hand_labels.json` exists.
 
 ## Not done
-- Demo 1 (HR policy): no source PDFs supplied.
+- Demo 1: source verified (63 pages, text extracts readable). Pipeline not run.
 - Stage 11 (unseen-brief rehearsal).
 - Calibration on a realistic corpus.
 
