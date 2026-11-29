@@ -12,7 +12,7 @@ Every case must be an object with these exact 6 fields:
 
 CRITICAL RULES:
 1. All 6 fields ("id", "type", "question", "source_doc", "expected_facts", "must_refuse") are mandatory on every case.
-2. For "answerable" and "edge_case": set "must_refuse" to false, and set "source_doc" to one exact filename from Document Texts (NEVER null).
+2. For "answerable" and "edge_case": set "must_refuse" to false, and set "source_doc" to one exact filename from Document Texts (NEVER null). Ask questions whose answers are explicitly stated in that specific Document Text (not topics that are missing from it).
 3. EVERY string in "expected_facts" MUST be an exact, case-sensitive, character-for-character substring copied directly from the cited "source_doc" text below.
    - Preserve exact capitalization and numbers exactly as written in the document.
    - For PDFs, copy a short exact phrase from the extracted text (never invent words or numbers not in the document).

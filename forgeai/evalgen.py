@@ -23,8 +23,8 @@ MIN_CASES = 20
 _VALID_TYPES = ("answerable", "out_of_scope", "edge_case")
 REQUIRED_FIELDS = ("id", "type", "question", "source_doc", "expected_facts", "must_refuse")
 DEFAULT_TYPE_COUNTS = {
-    "answerable": 10,
-    "out_of_scope": 6,
+    "answerable": 12,
+    "out_of_scope": 8,
     "edge_case": 6,
 }
 # Request at most this many cases per individual LLM call to avoid truncation on small models.
@@ -208,6 +208,7 @@ def _request_type_cases(
     reqs_summary: str,
     docs_summary: str,
     avoid_questions: list[str],
+    seed: int = 0,
 ) -> list:
     avoid_block = ""
     if avoid_questions:
@@ -227,7 +228,7 @@ def _request_type_cases(
             {"role": "user", "content": user_prompt},
         ],
         temperature=0,
-        seed=0,
+        seed=seed,
     )
     try:
         parsed = _parse_json(raw_response)
@@ -264,6 +265,7 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
     counts_by_type: dict[str, int] = {t: 0 for t in _VALID_TYPES}
 
     doc_names = list(doc_texts.keys())
+    focus_names = [n for n in doc_names if n.lower() != "brief.txt"] or doc_names
     reqs_summary = json.dumps({
         "scope": requirements.get("scope"),
         "audience": requirements.get("audience"),
@@ -286,19 +288,21 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
         # 2 consecutive rounds make no progress.
         consecutive_no_progress = 0
         round_idx = 0
-        while len(type_valid) < target and (round_idx < len(doc_names) or consecutive_no_progress < 2):
-            focus_name = doc_names[round_idx % len(doc_names)]
-            other_names = [n for n in doc_names if n != focus_name]
+        while len(type_valid) < target and (round_idx < len(focus_names) or consecutive_no_progress < 2):
+            focus_name = focus_names[round_idx % len(focus_names)]
+            other_names = [n for n in focus_names if n != focus_name]
             docs_summary = (
-                f"All available documents: {', '.join(doc_names)}\n\n"
+                f"All available documents: {', '.join(focus_names)}\n\n"
                 f"Focus on this document for this batch (other documents: {', '.join(other_names) or 'none'}):\n"
                 f"--- Document: {focus_name} ---\n{doc_texts[focus_name].strip()[:_DOC_CHAR_LIMIT]}"
             )
+            current_seed = round_idx
             round_idx += 1
             needed = min(target - len(type_valid), _BATCH_SIZE)
             try:
                 raw_cases = _request_type_cases(
-                    client, prompt_template, case_type, needed, reqs_summary, docs_summary, avoid_list
+                    client, prompt_template, case_type, needed, reqs_summary, docs_summary, avoid_list,
+                    seed=current_seed,
                 )
             except EvalGenError:
                 consecutive_no_progress += 1
