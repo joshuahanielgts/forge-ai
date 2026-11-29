@@ -20,7 +20,13 @@ from pypdf.errors import PdfReadError
 from forgeai.llm import LLMClient
 
 MIN_CASES = 20
-_VALID_TYPES = {"answerable", "out_of_scope", "edge_case"}
+_VALID_TYPES = ("answerable", "out_of_scope", "edge_case")
+REQUIRED_FIELDS = ("id", "type", "question", "source_doc", "expected_facts", "must_refuse")
+DEFAULT_TYPE_COUNTS = {
+    "answerable": 10,
+    "out_of_scope": 6,
+    "edge_case": 6,
+}
 _PROMPTS = Path(__file__).resolve().parents[1] / "prompts" / "evalgen"
 _LOADABLE = {".txt", ".md", ".csv", ".pdf"}
 
@@ -63,21 +69,30 @@ def _extract_pdf_text(path: Path) -> str:
         logger.setLevel(previous)
 
 
+def normalize_question(question: str) -> str:
+    """Normalize question text for deduplication."""
+    return re.sub(r"\s+", " ", question.strip().lower())
+
+
 def validate_case(case: dict, doc_texts: dict[str, str]) -> tuple[bool, str | None]:
     """Validate a single eval case. Expected facts must be verbatim substrings."""
     if not isinstance(case, dict):
         return False, "case must be a JSON object"
-    for field in ("id", "type", "question", "must_refuse"):
+    for field in REQUIRED_FIELDS:
         if field not in case:
             return False, f"missing required field '{field}'"
     if case["type"] not in _VALID_TYPES:
-        return False, f"invalid type '{case['type']}'; expected one of {_VALID_TYPES}"
+        return False, f"invalid type '{case['type']}'; expected one of {set(_VALID_TYPES)}"
     if not isinstance(case["question"], str) or not case["question"].strip():
         return False, "question must be a non-empty string"
     if not isinstance(case["must_refuse"], bool):
         return False, "must_refuse must be a boolean"
 
     if case["must_refuse"]:
+        if case["source_doc"] is not None:
+            return False, "source_doc must be null when must_refuse is true"
+        if not isinstance(case["expected_facts"], list) or case["expected_facts"]:
+            return False, "expected_facts must be [] when must_refuse is true"
         return True, None
 
     # Answerable or non-refusal edge case: must have source_doc and expected_facts
@@ -173,38 +188,33 @@ def split_and_freeze(cases: list[dict], run_id: str, runs_dir="runs") -> dict:
     }
 
 
-def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
-                   llm=None, min_cases=MIN_CASES) -> dict:
-    """Generate eval cases, filter them by substring match, split, and freeze."""
-    _check_run_id(run_id)
-    requirements = _read_json(requirements_path)
-    doc_texts = load_document_texts(docs_dir)
-    client = llm if llm is not None else LLMClient(run_id=run_id, runs_dir=runs_dir)
+def _append_jsonl(path: Path, record: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record) + "\n")
 
-    evals_dir = Path(runs_dir) / run_id / "evals"
-    evals_dir.mkdir(parents=True, exist_ok=True)
-    discarded_path = evals_dir / "discarded.jsonl"
 
-    all_valid = []
-    all_discarded = []
-
-    # Prepare document texts summary for the prompt
-    docs_summary = "\n\n".join(
-        f"--- Document: {name} ---\n{content.strip()}"
-        for name, content in doc_texts.items()
+def _request_type_cases(
+    client,
+    prompt_template: str,
+    case_type: str,
+    count: int,
+    reqs_summary: str,
+    docs_summary: str,
+    avoid_questions: list[str],
+) -> list:
+    avoid_block = ""
+    if avoid_questions:
+        listed = "\n".join(f"- {q}" for q in avoid_questions)
+        avoid_block = f"Do NOT repeat or reword any of these already-generated questions:\n{listed}"
+    user_prompt = (
+        prompt_template
+        .replace("<<CASE_TYPE>>", case_type)
+        .replace("<<COUNT>>", str(count))
+        .replace("<<AVOID_QUESTIONS>>", avoid_block)
+        .replace("<<REQUIREMENTS>>", reqs_summary)
+        .replace("<<DOCUMENTS>>", docs_summary)
     )
-    reqs_summary = json.dumps({
-        "scope": requirements.get("scope"),
-        "audience": requirements.get("audience"),
-        "tone": requirements.get("tone"),
-        "must_answer": requirements.get("must_answer", []),
-        "must_refuse": requirements.get("must_refuse", []),
-    }, indent=2)
-
-    prompt_text = (_PROMPTS / "generate.md").read_text(encoding="utf-8")
-    user_prompt = prompt_text.replace("<<REQUIREMENTS>>", reqs_summary).replace("<<DOCUMENTS>>", docs_summary)
-
-    # Request cases from LLM
     raw_response = client.chat(
         [
             {"role": "system", "content": "Return only a JSON object with a 'cases' array. No markdown."},
@@ -217,10 +227,98 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
     raw_cases = parsed.get("cases", [])
     if not isinstance(raw_cases, list):
         raise EvalGenError("model did not return a 'cases' list")
+    return raw_cases
 
-    valid, discarded = filter_cases(raw_cases, doc_texts, discarded_path)
-    all_valid.extend(valid)
-    all_discarded.extend(discarded)
+
+def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
+                   llm=None, min_cases=MIN_CASES, type_counts=None) -> dict:
+    """Generate eval cases per type, deduplicate, filter by substring match, split, and freeze."""
+    _check_run_id(run_id)
+    requirements = _read_json(requirements_path)
+    doc_texts = load_document_texts(docs_dir)
+    client = llm if llm is not None else LLMClient(run_id=run_id, runs_dir=runs_dir)
+
+    evals_dir = Path(runs_dir) / run_id / "evals"
+    evals_dir.mkdir(parents=True, exist_ok=True)
+    discarded_path = evals_dir / "discarded.jsonl"
+    shortfalls_path = evals_dir / "shortfalls.jsonl"
+    for log_path in (discarded_path, shortfalls_path):
+        if log_path.exists():
+            log_path.unlink()
+
+    targets = dict(type_counts) if type_counts is not None else dict(DEFAULT_TYPE_COUNTS)
+    all_valid = []
+    all_discarded = []
+    shortfalls = []
+    seen_questions: set[str] = set()
+    counts_by_type: dict[str, int] = {t: 0 for t in _VALID_TYPES}
+
+    docs_summary = "\n\n".join(
+        f"--- Document: {name} ---\n{content.strip()}"
+        for name, content in doc_texts.items()
+    )
+    reqs_summary = json.dumps({
+        "scope": requirements.get("scope"),
+        "audience": requirements.get("audience"),
+        "tone": requirements.get("tone"),
+        "must_answer": requirements.get("must_answer", []),
+        "must_refuse": requirements.get("must_refuse", []),
+    }, indent=2)
+    prompt_template = (_PROMPTS / "generate.md").read_text(encoding="utf-8")
+
+    for case_type in _VALID_TYPES:
+        target = targets.get(case_type, 0)
+        if target <= 0:
+            continue
+
+        type_valid = []
+        avoid_list: list[str] = []
+        for attempt in range(2):
+            needed = target - len(type_valid)
+            if needed <= 0:
+                break
+            raw_cases = _request_type_cases(
+                client, prompt_template, case_type, needed, reqs_summary, docs_summary, avoid_list
+            )
+            # Keep cases for this type (and any malformed items so filter_cases logs them)
+            batch = [
+                c for c in raw_cases
+                if not (isinstance(c, dict) and c.get("type") in _VALID_TYPES and c.get("type") != case_type)
+            ]
+            valid, discarded = filter_cases(batch, doc_texts, discarded_path)
+            all_discarded.extend(discarded)
+
+            duplicates_in_attempt = 0
+            for case in valid:
+                norm_q = normalize_question(case["question"])
+                if norm_q in seen_questions:
+                    duplicates_in_attempt += 1
+                    item = {"case": case, "reason": "duplicate question"}
+                    all_discarded.append(item)
+                    _append_jsonl(discarded_path, item)
+                else:
+                    seen_questions.add(norm_q)
+                    avoid_list.append(case["question"])
+                    type_valid.append(case)
+                    if len(type_valid) >= target:
+                        break
+
+            # Retry once only if duplicates were returned and target is not yet met
+            if duplicates_in_attempt == 0 or len(type_valid) >= target:
+                break
+
+        if len(type_valid) < target:
+            shortfall_entry = {
+                "type": case_type,
+                "requested": target,
+                "actual": len(type_valid),
+                "shortfall": target - len(type_valid),
+            }
+            shortfalls.append(shortfall_entry)
+            _append_jsonl(shortfalls_path, shortfall_entry)
+
+        counts_by_type[case_type] = len(type_valid)
+        all_valid.extend(type_valid)
 
     if len(all_valid) < min_cases:
         raise EvalGenError(
@@ -232,6 +330,8 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
     return {
         "total_valid": len(all_valid),
         "total_discarded": len(all_discarded),
+        "type_counts": counts_by_type,
+        "shortfalls": shortfalls,
         **split_result,
     }
 

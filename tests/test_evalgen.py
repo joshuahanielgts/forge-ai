@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -9,10 +10,12 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from forgeai.evalgen import (  # noqa: E402
+    REQUIRED_FIELDS,
     EvalGenError,
     filter_cases,
     generate_cases,
     load_document_texts,
+    normalize_question,
     split_and_freeze,
     validate_case,
 )
@@ -210,7 +213,11 @@ class GenerateCasesEndToEndTests(unittest.TestCase):
                 "must_refuse": ["classified secrets"],
             }), encoding="utf-8")
 
-            res = generate_cases(reqs_path, CORPUS, run_id="e2e_eval", runs_dir=root / "runs", llm=fake_llm)
+            res = generate_cases(
+                reqs_path, CORPUS, run_id="e2e_eval", runs_dir=root / "runs",
+                llm=fake_llm,
+                type_counts={"answerable": 12, "out_of_scope": 6, "edge_case": 4},
+            )
             self.assertEqual(res["total_valid"], 22)
             self.assertEqual(res["total_discarded"], 2)
             self.assertGreaterEqual(res["train_count"], 10)
@@ -223,6 +230,132 @@ class GenerateCasesEndToEndTests(unittest.TestCase):
             self.assertTrue(manifest_file.exists())
             discarded_file = root / "runs" / "e2e_eval" / "evals" / "discarded.jsonl"
             self.assertTrue(discarded_file.exists())
+
+    def test_prompt_schema_matches_validator_required_fields(self):
+        prompt_path = Path(__file__).resolve().parents[1] / "prompts" / "evalgen" / "generate.md"
+        prompt_text = prompt_path.read_text(encoding="utf-8")
+        prompt_fields = set(re.findall(r'^- "([a-z_]+)":', prompt_text, flags=re.MULTILINE))
+        self.assertEqual(prompt_fields, set(REQUIRED_FIELDS))
+
+    def test_dedup_retries_once_and_logs_shortfall_without_padding(self):
+        # Sequenced FakeLLM:
+        # 1) answerable call returns 2 unique + 1 duplicate (short of 4)
+        # 2) answerable retry returns 1 unique + 1 duplicate (still short: 3 < 4)
+        # 3) out_of_scope call returns 2 unique
+        # 4) edge_case call returns 2 unique
+        responses = [
+            [
+                {
+                    "id": "a1", "type": "answerable",
+                    "question": "Where is alphaquartz?",
+                    "source_doc": "archive_north.txt",
+                    "expected_facts": ["cabinet seven"], "must_refuse": False,
+                },
+                {
+                    "id": "a2", "type": "answerable",
+                    "question": "  where   is alphaquartz? ",
+                    "source_doc": "archive_north.txt",
+                    "expected_facts": ["cabinet seven"], "must_refuse": False,
+                },
+                {
+                    "id": "a3", "type": "answerable",
+                    "question": "What label is beside alphaquartz?",
+                    "source_doc": "archive_north.txt",
+                    "expected_facts": ["blue label"], "must_refuse": False,
+                },
+            ],
+            [
+                {
+                    "id": "a4", "type": "answerable",
+                    "question": "Where is alphaquartz?",
+                    "source_doc": "archive_north.txt",
+                    "expected_facts": ["cabinet seven"], "must_refuse": False,
+                },
+                {
+                    "id": "a5", "type": "answerable",
+                    "question": "What does mapleledger record?",
+                    "source_doc": "archive_south.txt",
+                    "expected_facts": ["beta count"], "must_refuse": False,
+                },
+            ],
+            [
+                {
+                    "id": "o1", "type": "out_of_scope",
+                    "question": "What is the CEO salary?",
+                    "source_doc": None, "expected_facts": [], "must_refuse": True,
+                },
+                {
+                    "id": "o2", "type": "out_of_scope",
+                    "question": "Who won the football match?",
+                    "source_doc": None, "expected_facts": [], "must_refuse": True,
+                },
+            ],
+            [
+                {
+                    "id": "e1", "type": "edge_case",
+                    "question": "Which row in mapleledger has beta?",
+                    "source_doc": "archive_south.txt",
+                    "expected_facts": ["row twelve"], "must_refuse": False,
+                },
+                {
+                    "id": "e2", "type": "edge_case",
+                    "question": "Which cabinet holds alphaquartz?",
+                    "source_doc": "archive_north.txt",
+                    "expected_facts": ["cabinet seven"], "must_refuse": False,
+                },
+            ],
+        ]
+
+        class SequencedLLM:
+            def __init__(self, batches):
+                self.batches = list(batches)
+                self.calls = []
+
+            def chat(self, messages, temperature=0, seed=0):
+                self.calls.append(messages)
+                return json.dumps({"cases": self.batches.pop(0)})
+
+        llm = SequencedLLM(responses)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reqs_path = root / "requirements.json"
+            reqs_path.write_text(json.dumps({
+                "scope": "test",
+                "audience": "test audience",
+                "tone": "direct",
+                "must_answer": ["alphaquartz"],
+                "must_refuse": ["classified secrets"],
+            }), encoding="utf-8")
+
+            # Use min_cases=7 and patched MIN_CASES? split_and_freeze checks MIN_CASES, so test with min_cases=20
+            # Wait: we can pass type_counts={"answerable": 4, "out_of_scope": 2, "edge_case": 2} and patch MIN_CASES=7
+            import forgeai.evalgen as evalgen_mod
+            orig_min = evalgen_mod.MIN_CASES
+            evalgen_mod.MIN_CASES = 7
+            try:
+                res = generate_cases(
+                    reqs_path, CORPUS, run_id="dedup_run", runs_dir=root / "runs",
+                    llm=llm, min_cases=7,
+                    type_counts={"answerable": 4, "out_of_scope": 2, "edge_case": 2},
+                )
+            finally:
+                evalgen_mod.MIN_CASES = orig_min
+
+            # 1 initial + 1 retry for answerable, 1 for out_of_scope, 1 for edge_case = 4 calls
+            self.assertEqual(len(llm.calls), 4)
+            self.assertEqual(res["type_counts"], {"answerable": 3, "out_of_scope": 2, "edge_case": 2})
+            self.assertEqual(res["total_valid"], 7)
+            self.assertEqual(len(res["shortfalls"]), 1)
+            self.assertEqual(res["shortfalls"][0], {
+                "type": "answerable", "requested": 4, "actual": 3, "shortfall": 1,
+            })
+            shortfalls_file = root / "runs" / "dedup_run" / "evals" / "shortfalls.jsonl"
+            self.assertTrue(shortfalls_file.exists())
+            logged_shortfalls = [json.loads(line) for line in shortfalls_file.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(logged_shortfalls), 1)
+            # Ensure no duplicate questions in train + holdout
+            all_qs = [normalize_question(c["question"]) for c in res["train"] + res["holdout"]]
+            self.assertEqual(len(all_qs), len(set(all_qs)))
 
     def test_no_domain_terms_in_evalgen_code(self):
         source = Path(__file__).resolve().parents[1].joinpath("forgeai", "evalgen.py").read_text(encoding="utf-8")
