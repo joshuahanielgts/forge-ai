@@ -29,8 +29,8 @@ DEFAULT_TYPE_COUNTS = {
 }
 # Request at most this many cases per individual LLM call to avoid truncation on small models.
 _BATCH_SIZE = 4
-# Hard cap on individual document text included in a prompt (chars), to keep prompt tokens manageable.
-_DOC_CHAR_LIMIT = 1500
+# Hard cap on focused document text included in a prompt (chars), to keep prompt tokens manageable.
+_DOC_CHAR_LIMIT = 3500
 _PROMPTS = Path(__file__).resolve().parents[1] / "prompts" / "evalgen"
 _LOADABLE = {".txt", ".md", ".csv", ".pdf"}
 
@@ -261,11 +261,7 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
     seen_questions: set[str] = set()
     counts_by_type: dict[str, int] = {t: 0 for t in _VALID_TYPES}
 
-    # Truncate individual documents so the prompt stays well within the small model's context.
-    docs_summary = "\n\n".join(
-        f"--- Document: {name} ---\n{content.strip()[:_DOC_CHAR_LIMIT]}"
-        for name, content in doc_texts.items()
-    )
+    doc_names = list(doc_texts.keys())
     reqs_summary = json.dumps({
         "scope": requirements.get("scope"),
         "audience": requirements.get("audience"),
@@ -282,12 +278,21 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
 
         type_valid = []
         avoid_list: list[str] = []
-        duplicate_found_last_attempt = False
 
-        # Keep calling in batches of _BATCH_SIZE until target is met or we exhaust retries.
-        # Retry policy: at most 2 consecutive attempts that return only duplicates or nothing new.
+        # Rotate focus across documents in batches of _BATCH_SIZE so each call stays small
+        # and covers different source files. Stop once every document is tried and at most
+        # 2 consecutive rounds make no progress.
         consecutive_no_progress = 0
-        while len(type_valid) < target and consecutive_no_progress < 2:
+        round_idx = 0
+        while len(type_valid) < target and (round_idx < len(doc_names) or consecutive_no_progress < 2):
+            focus_name = doc_names[round_idx % len(doc_names)]
+            other_names = [n for n in doc_names if n != focus_name]
+            docs_summary = (
+                f"All available documents: {', '.join(doc_names)}\n\n"
+                f"Focus on this document for this batch (other documents: {', '.join(other_names) or 'none'}):\n"
+                f"--- Document: {focus_name} ---\n{doc_texts[focus_name].strip()[:_DOC_CHAR_LIMIT]}"
+            )
+            round_idx += 1
             needed = min(target - len(type_valid), _BATCH_SIZE)
             try:
                 raw_cases = _request_type_cases(
