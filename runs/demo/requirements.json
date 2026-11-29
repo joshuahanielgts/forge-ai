@@ -1,0 +1,74 @@
+{
+  "brief": "I need an assistant that answers questions about ship spares, supplier terms and catalogue entries for procurement staff.",
+  "scope": "Answer questions about ship spares, supplier terms, and catalogue entries for procurement staff",
+  "audience": "Procurement staff",
+  "tone": "Informative and professional",
+  "must_answer": [
+    "Questions about ship spares",
+    "Questions about supplier terms",
+    "Questions about catalogue entries"
+  ],
+  "must_refuse": [
+    "Requests for personal information",
+    "Requests for confidential information not related to the documents provided"
+  ],
+  "questions": [
+    {
+      "question": "Does the scope include questions about specific ship models or types?",
+      "answer": null
+    },
+    {
+      "question": "Are there any specific supplier terms or catalogue entries that should be prioritized?",
+      "answer": null
+    },
+    {
+      "question": "Is there any information in the documents that should be excluded from the assistant's responses?",
+      "answer": null
+    }
+  ],
+  "questions_truncated": false,
+  "questions_dropped": 0,
+  "document_inventory": [
+    {
+      "name": "brief.txt",
+      "type": "txt",
+      "bytes": 716,
+      "pages": null,
+      "rows": null,
+      "error": null
+    },
+    {
+      "name": "catalogue.csv",
+      "type": "csv",
+      "bytes": 1587,
+      "pages": null,
+      "rows": 11,
+      "error": null
+    },
+    {
+      "name": "harborworks_valve_seal.pdf",
+      "type": "pdf",
+      "bytes": 3408,
+      "pages": 2,
+      "rows": null,
+      "error": null
+    },
+    {
+      "name": "kelvin_vane_propulsion.pdf",
+      "type": "pdf",
+      "bytes": 2611,
+      "pages": 1,
+      "rows": null,
+      "error": null
+    },
+    {
+      "name": "nordsea_marine_supply.pdf",
+      "type": "pdf",
+      "bytes": 3560,
+      "pages": 2,
+      "rows": null,
+      "error": null
+    }
+  ],
+  "checkpoint": "skipped"
+}

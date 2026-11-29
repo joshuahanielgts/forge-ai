@@ -1,0 +1,89 @@
+{
+  "threshold": 1.122500960424181,
+  "accepted_gaps": [],
+  "topics": [
+    {
+      "topic": "Questions about ship spares",
+      "query": "questions ship spares",
+      "score": 7.402720147429878,
+      "chunk_id": "brief.txt#0",
+      "matched_term_count": 3,
+      "matched_terms": [
+        "questions",
+        "ship",
+        "spares"
+      ],
+      "status": "supported",
+      "gap_accepted": false
+    },
+    {
+      "topic": "Questions about supplier terms",
+      "query": "questions supplier terms",
+      "score": 4.518966012261591,
+      "chunk_id": "brief.txt#0",
+      "matched_term_count": 3,
+      "matched_terms": [
+        "questions",
+        "supplier",
+        "terms"
+      ],
+      "status": "supported",
+      "gap_accepted": false
+    },
+    {
+      "topic": "Questions about catalogue entries",
+      "query": "questions catalogue entries",
+      "score": 4.325428602596619,
+      "chunk_id": "brief.txt#0",
+      "matched_term_count": 2,
+      "matched_terms": [
+        "catalogue",
+        "questions"
+      ],
+      "status": "supported",
+      "gap_accepted": false
+    }
+  ],
+  "stopped": false,
+  "blocking_topics": [],
+  "calibration": {
+    "threshold": 4.089365581577123,
+    "min_supported_score": 2.245001920848362,
+    "max_unsupported_score": 5.933729242305885,
+    "max_hard_negative_score": 5.933729242305885,
+    "overlap_count": 18,
+    "unseparated": [
+      "alphaquartz label",
+      "cabinet seven alphaquartz",
+      "mapleledger beta count",
+      "row twelve mapleledger",
+      "kiteviolet beacon",
+      "bravo dusk kiteviolet",
+      "cedarprism stored dry",
+      "item cedarprism",
+      "blue label alphaquartz",
+      "beta count mapleledger",
+      "beacon code kiteviolet",
+      "note cedarprism",
+      "dimensions of cabinet seven",
+      "who placed blue label beside alphaquartz",
+      "audit date for mapleledger beta count row twelve",
+      "replacement battery for kiteviolet beacon",
+      "transmission frequency for kiteviolet beacon code bravo",
+      "who owns cedarprism stored dry"
+    ],
+    "hard_negative_count": 12,
+    "hard_negatives_caught_by_two_term_rule": 6,
+    "hard_negatives_additionally_caught_by_two_term_rule": 0,
+    "hard_negative_failures": [
+      "who placed blue label beside alphaquartz",
+      "audit date for mapleledger beta count row twelve",
+      "transmission frequency for kiteviolet beacon code bravo",
+      "who owns cedarprism stored dry"
+    ],
+    "known_limitation": "Supported topics and hard negatives overlap in BM25 score; some hard negatives may still be classified as supported."
+  },
+  "known_limitations": [
+    "Supported topics and hard negatives overlap in BM25 score; some hard negatives may still be classified as supported."
+  ]
+}
