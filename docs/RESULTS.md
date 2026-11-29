@@ -40,7 +40,7 @@ Reproduce with .\.venv\Scripts\python.exe -I scripts\guard_check.py.
 Agreement unverified. No `hand_labels.json` exists.
 
 ## Not done
-- Demo 1: source verified (63 pages, text extracts readable). Pipeline not run.
+- Demo 1: source file present (63 pages, text readable); URL not yet verified. Pipeline run partially; failed at the loop (see defects). Guard recheck on the real handbook (run hr-policy-recheck): leave, benefits, compensation, conduct pass on one matched term each; this does not show the topics are answerable.
 - Stage 11 (unseen-brief rehearsal).
 - Calibration on a realistic corpus.
 
@@ -88,7 +88,7 @@ Reproduce with .\.venv\Scripts\python.exe -I scripts\guard_check.py.
 Agreement unverified. No `hand_labels.json` exists.
 
 ## Not done
-- Demo 1: source verified (63 pages, text extracts readable). Pipeline not run.
+- Demo 1: source file present (63 pages, text readable); URL not yet verified. Pipeline run partially; failed at the loop (see defects). Guard recheck on the real handbook (run hr-policy-recheck): leave, benefits, compensation, conduct pass on one matched term each; this does not show the topics are answerable.
 - Stage 11 (unseen-brief rehearsal).
 - Calibration on a realistic corpus.
 
