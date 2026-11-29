@@ -298,7 +298,8 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
             )
             current_seed = round_idx
             round_idx += 1
-            needed = min(target - len(type_valid), _BATCH_SIZE)
+            batch_cap = 8 if case_type == "out_of_scope" else _BATCH_SIZE
+            needed = min(target - len(type_valid), batch_cap)
             try:
                 raw_cases = _request_type_cases(
                     client, prompt_template, case_type, needed, reqs_summary, docs_summary, avoid_list,
