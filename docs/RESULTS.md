@@ -23,6 +23,8 @@ The train improvement did not transfer. The train split's facts are short names;
 One in-scope question (Kelvin-Vane warranty) and one out-of-scope question (CEO salary), run against the real model. The in-scope answer has not been verified against the source PDF.
 
 ## Groundability guard
+
+Reproduce with .\.venv\Scripts\python.exe -I scripts\guard_check.py.
 - Committed threshold 1.1225, from `tests/fixtures/groundability_threshold.json`. Calibrated on a four-sentence corpus (`tests/fixtures/corpus/`), so it is not representative.
 - At 1.1225: 6 of 12 hard negatives marked supported; 0 of 12 supported topics rejected.
 - At 4.0894 (calibrated on the same corpus, not committed): 4 of 12 hard negatives supported; 11 of 12 supported topics rejected.
@@ -69,6 +71,8 @@ The train improvement did not transfer. The train split's facts are short names;
 One in-scope question (Kelvin-Vane warranty) and one out-of-scope question (CEO salary), run against the real model. The in-scope answer has not been verified against the source PDF.
 
 ## Groundability guard
+
+Reproduce with .\.venv\Scripts\python.exe -I scripts\guard_check.py.
 - Committed threshold 1.1225, from `tests/fixtures/groundability_threshold.json`. Calibrated on a four-sentence corpus (`tests/fixtures/corpus/`), so it is not representative.
 - At 1.1225: 6 of 12 hard negatives marked supported; 0 of 12 supported topics rejected.
 - At 4.0894 (calibrated on the same corpus, not committed): 4 of 12 hard negatives supported; 11 of 12 supported topics rejected.
