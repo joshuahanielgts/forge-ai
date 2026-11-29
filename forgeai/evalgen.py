@@ -109,10 +109,12 @@ def validate_case(case: dict, doc_texts: dict[str, str]) -> tuple[bool, str | No
         return False, "expected_facts must be a non-empty list of strings for answerable cases"
 
     doc_content = doc_texts[source_doc]
+    norm_doc = re.sub(r"\s+", " ", doc_content)
     for fact in expected_facts:
         if not isinstance(fact, str) or not fact.strip():
             return False, "each expected_fact must be a non-empty string"
-        if fact not in doc_content:
+        norm_fact = re.sub(r"\s+", " ", fact.strip())
+        if norm_fact not in norm_doc:
             return False, f"expected_fact {fact!r} is not a verbatim substring of source document '{source_doc}'"
 
     return True, None

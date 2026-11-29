@@ -14,10 +14,9 @@ CRITICAL RULES:
 1. All 6 fields ("id", "type", "question", "source_doc", "expected_facts", "must_refuse") are mandatory on every case.
 2. For "answerable" and "edge_case": set "must_refuse" to false, and set "source_doc" to one exact filename from Document Texts (NEVER null).
 3. EVERY string in "expected_facts" MUST be an exact, case-sensitive, character-for-character substring copied directly from the cited "source_doc" text below.
-   - Preserve exact capitalization (if the document says "high-pressure fuel injectors", write "high-pressure fuel injectors", NOT "High-pressure fuel injectors").
-   - For PDFs, copy a short exact phrase or sentence from the extracted text (e.g., "30 calendar days" or "City A and City B").
-   - For CSVs, copy an exact cell or comma-separated slice from a row (e.g., "Standard Widget" or "ITEM-01,Standard Widget"). NEVER add column names or colons.
-   - Do not pick a phrase that wraps across a line break.
+   - Preserve exact capitalization and numbers exactly as written in the document.
+   - For PDFs, copy a short exact phrase from the extracted text (never invent words or numbers not in the document).
+   - For CSVs, copy an exact cell value or exact comma-separated slice from a row. NEVER add column names or colons.
 4. For "out_of_scope": create questions outside the scope or listed in must_refuse. Set "must_refuse" to true, "source_doc" to null, and "expected_facts" to [].
 5. For "edge_case": create questions with ambiguous phrasing, synonyms, or multi-part details, still citing one exact "source_doc" filename and verbatim "expected_facts" from that file.
 6. Every question in "cases" MUST be distinct — never repeat or slightly reword a question within the same batch or from the avoid list below. Distribute cases across the different documents (not just one file).
