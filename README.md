@@ -13,7 +13,7 @@ Brief in, tested agent out. Assignment: OceanAI Jr. GenAI Engineer, campus round
 | 5 | Judge (LLM + deterministic checks) | Done. Deterministic checks decide refusal and verbatim groundedness first. Position-swapped LLM judge handles residue. Every failure categorized into one of 4 failure types. Reports agreement against hand-labelled sample (marked unverified if absent). 9/9 passing. |
 | 6 | Critic-optimizer loop (max 3 iterations, change log) | Done. Runs on train set only (max 3 iterations). Applies targeted fixes for failure categories, reverts changes lowering train score, logs before/after scores, and evaluates holdout once at the end with tamper hash check. 5/5 passing. |
 | 7 | Honest report and scorecard | Done. Generates `runs/<run-id>/report.md` with agent definition, iteration progression, holdout score, agreement rate, execution metrics, and every remaining failure categorized without un-contextualized 100% claims. 4/4 passing. |
-| 8 | Runnable chat runner | Not started. CLI when built. Streamlit only after all nine core requirements pass. |
+| 8 | Runnable chat runner | Done. CLI (`chat.py`) loads any `agent.json` + docs, retrieves chunks via BM25, calls LLM, and prints answer with chunk provenance. 5/5 passing. |
 | 9 | Two end-to-end demo runs, committed in full | Not started. Briefs approved. Model chosen. Documents not built yet. |
 
 Built and tested (stdlib, plus `pypdf` for PDF text only):
