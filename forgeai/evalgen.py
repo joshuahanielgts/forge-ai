@@ -27,6 +27,10 @@ DEFAULT_TYPE_COUNTS = {
     "out_of_scope": 6,
     "edge_case": 6,
 }
+# Request at most this many cases per individual LLM call to avoid truncation on small models.
+_BATCH_SIZE = 4
+# Hard cap on individual document text included in a prompt (chars), to keep prompt tokens manageable.
+_DOC_CHAR_LIMIT = 1500
 _PROMPTS = Path(__file__).resolve().parents[1] / "prompts" / "evalgen"
 _LOADABLE = {".txt", ".md", ".csv", ".pdf"}
 
@@ -223,10 +227,14 @@ def _request_type_cases(
         temperature=0,
         seed=0,
     )
-    parsed = _parse_json(raw_response)
+    try:
+        parsed = _parse_json(raw_response)
+    except EvalGenError:
+        # Truncated or malformed JSON from the model — return empty so caller can retry/log
+        return []
     raw_cases = parsed.get("cases", [])
     if not isinstance(raw_cases, list):
-        raise EvalGenError("model did not return a 'cases' list")
+        return []
     return raw_cases
 
 
@@ -253,8 +261,9 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
     seen_questions: set[str] = set()
     counts_by_type: dict[str, int] = {t: 0 for t in _VALID_TYPES}
 
+    # Truncate individual documents so the prompt stays well within the small model's context.
     docs_summary = "\n\n".join(
-        f"--- Document: {name} ---\n{content.strip()}"
+        f"--- Document: {name} ---\n{content.strip()[:_DOC_CHAR_LIMIT]}"
         for name, content in doc_texts.items()
     )
     reqs_summary = json.dumps({
@@ -273,14 +282,22 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
 
         type_valid = []
         avoid_list: list[str] = []
-        for attempt in range(2):
-            needed = target - len(type_valid)
-            if needed <= 0:
-                break
-            raw_cases = _request_type_cases(
-                client, prompt_template, case_type, needed, reqs_summary, docs_summary, avoid_list
-            )
-            # Keep cases for this type (and any malformed items so filter_cases logs them)
+        duplicate_found_last_attempt = False
+
+        # Keep calling in batches of _BATCH_SIZE until target is met or we exhaust retries.
+        # Retry policy: at most 2 consecutive attempts that return only duplicates or nothing new.
+        consecutive_no_progress = 0
+        while len(type_valid) < target and consecutive_no_progress < 2:
+            needed = min(target - len(type_valid), _BATCH_SIZE)
+            try:
+                raw_cases = _request_type_cases(
+                    client, prompt_template, case_type, needed, reqs_summary, docs_summary, avoid_list
+                )
+            except EvalGenError:
+                consecutive_no_progress += 1
+                continue
+
+            # Accept cases of the requested type (and any items without a type for filter_cases to log)
             batch = [
                 c for c in raw_cases
                 if not (isinstance(c, dict) and c.get("type") in _VALID_TYPES and c.get("type") != case_type)
@@ -288,11 +305,10 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
             valid, discarded = filter_cases(batch, doc_texts, discarded_path)
             all_discarded.extend(discarded)
 
-            duplicates_in_attempt = 0
+            new_this_round = 0
             for case in valid:
                 norm_q = normalize_question(case["question"])
                 if norm_q in seen_questions:
-                    duplicates_in_attempt += 1
                     item = {"case": case, "reason": "duplicate question"}
                     all_discarded.append(item)
                     _append_jsonl(discarded_path, item)
@@ -300,12 +316,14 @@ def generate_cases(requirements_path, docs_dir, run_id, runs_dir="runs",
                     seen_questions.add(norm_q)
                     avoid_list.append(case["question"])
                     type_valid.append(case)
+                    new_this_round += 1
                     if len(type_valid) >= target:
                         break
 
-            # Retry once only if duplicates were returned and target is not yet met
-            if duplicates_in_attempt == 0 or len(type_valid) >= target:
-                break
+            if new_this_round == 0:
+                consecutive_no_progress += 1
+            else:
+                consecutive_no_progress = 0
 
         if len(type_valid) < target:
             shortfall_entry = {

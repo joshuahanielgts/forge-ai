@@ -237,13 +237,17 @@ class GenerateCasesEndToEndTests(unittest.TestCase):
         prompt_fields = set(re.findall(r'^- "([a-z_]+)":', prompt_text, flags=re.MULTILINE))
         self.assertEqual(prompt_fields, set(REQUIRED_FIELDS))
 
-    def test_dedup_retries_once_and_logs_shortfall_without_padding(self):
-        # Sequenced FakeLLM:
-        # 1) answerable call returns 2 unique + 1 duplicate (short of 4)
-        # 2) answerable retry returns 1 unique + 1 duplicate (still short: 3 < 4)
-        # 3) out_of_scope call returns 2 unique
-        # 4) edge_case call returns 2 unique
+    def test_dedup_retries_until_no_progress_and_logs_shortfall(self):
+        # Sequenced FakeLLM behaviour for type_counts={answerable:4, out_of_scope:2, edge_case:2}:
+        # Call 1 (answerable): 2 unique (a1,a3) + 1 dup (a2 normalises to a1) → total 2, need 2 more
+        # Call 2 (answerable): 1 new (a5) + 1 dup (a4 normalises to a1) → total 3, need 1 more
+        # Call 3 (answerable): all dups → no progress, consecutive_no_progress=1 → loop continues
+        # Call 4 (answerable): all dups → no progress, consecutive_no_progress=2 → loop exits, shortfall=1
+        # Call 5 (out_of_scope): 2 unique
+        # Call 6 (edge_case): 2 unique
+        # Total: 6 LLM calls, final valid=7 (3+2+2), shortfall=[{answerable,4,3,1}]
         responses = [
+            # Call 1 for answerable
             [
                 {
                     "id": "a1", "type": "answerable",
@@ -253,7 +257,7 @@ class GenerateCasesEndToEndTests(unittest.TestCase):
                 },
                 {
                     "id": "a2", "type": "answerable",
-                    "question": "  where   is alphaquartz? ",
+                    "question": "  where   is alphaquartz? ",   # normalises to same as a1
                     "source_doc": "archive_north.txt",
                     "expected_facts": ["cabinet seven"], "must_refuse": False,
                 },
@@ -264,10 +268,11 @@ class GenerateCasesEndToEndTests(unittest.TestCase):
                     "expected_facts": ["blue label"], "must_refuse": False,
                 },
             ],
+            # Call 2 for answerable: 1 new + 1 dup
             [
                 {
                     "id": "a4", "type": "answerable",
-                    "question": "Where is alphaquartz?",
+                    "question": "Where is alphaquartz?",        # dup of a1
                     "source_doc": "archive_north.txt",
                     "expected_facts": ["cabinet seven"], "must_refuse": False,
                 },
@@ -278,6 +283,25 @@ class GenerateCasesEndToEndTests(unittest.TestCase):
                     "expected_facts": ["beta count"], "must_refuse": False,
                 },
             ],
+            # Call 3 for answerable: all dups → consecutive_no_progress = 1
+            [
+                {
+                    "id": "a6", "type": "answerable",
+                    "question": "Where is alphaquartz?",        # dup of a1
+                    "source_doc": "archive_north.txt",
+                    "expected_facts": ["cabinet seven"], "must_refuse": False,
+                },
+            ],
+            # Call 4 for answerable: all dups → consecutive_no_progress = 2 → loop exits
+            [
+                {
+                    "id": "a7", "type": "answerable",
+                    "question": "What label is beside alphaquartz?",  # dup of a3
+                    "source_doc": "archive_north.txt",
+                    "expected_facts": ["blue label"], "must_refuse": False,
+                },
+            ],
+            # Call 5 for out_of_scope: 2 unique
             [
                 {
                     "id": "o1", "type": "out_of_scope",
@@ -290,6 +314,7 @@ class GenerateCasesEndToEndTests(unittest.TestCase):
                     "source_doc": None, "expected_facts": [], "must_refuse": True,
                 },
             ],
+            # Call 6 for edge_case: 2 unique
             [
                 {
                     "id": "e1", "type": "edge_case",
@@ -327,8 +352,6 @@ class GenerateCasesEndToEndTests(unittest.TestCase):
                 "must_refuse": ["classified secrets"],
             }), encoding="utf-8")
 
-            # Use min_cases=7 and patched MIN_CASES? split_and_freeze checks MIN_CASES, so test with min_cases=20
-            # Wait: we can pass type_counts={"answerable": 4, "out_of_scope": 2, "edge_case": 2} and patch MIN_CASES=7
             import forgeai.evalgen as evalgen_mod
             orig_min = evalgen_mod.MIN_CASES
             evalgen_mod.MIN_CASES = 7
@@ -341,8 +364,8 @@ class GenerateCasesEndToEndTests(unittest.TestCase):
             finally:
                 evalgen_mod.MIN_CASES = orig_min
 
-            # 1 initial + 1 retry for answerable, 1 for out_of_scope, 1 for edge_case = 4 calls
-            self.assertEqual(len(llm.calls), 4)
+            # 4 calls for answerable (2 progress + 2 no-progress), 1 for out_of_scope, 1 for edge_case = 6 total
+            self.assertEqual(len(llm.calls), 6)
             self.assertEqual(res["type_counts"], {"answerable": 3, "out_of_scope": 2, "edge_case": 2})
             self.assertEqual(res["total_valid"], 7)
             self.assertEqual(len(res["shortfalls"]), 1)
@@ -353,7 +376,7 @@ class GenerateCasesEndToEndTests(unittest.TestCase):
             self.assertTrue(shortfalls_file.exists())
             logged_shortfalls = [json.loads(line) for line in shortfalls_file.read_text(encoding="utf-8").splitlines()]
             self.assertEqual(len(logged_shortfalls), 1)
-            # Ensure no duplicate questions in train + holdout
+            # Ensure no duplicate questions in final output
             all_qs = [normalize_question(c["question"]) for c in res["train"] + res["holdout"]]
             self.assertEqual(len(all_qs), len(set(all_qs)))
 
