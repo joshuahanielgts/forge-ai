@@ -18,12 +18,13 @@ Brief in, tested agent out. Assignment: OceanAI Jr. GenAI Engineer, campus round
 
 Built and tested (stdlib, plus `pypdf` for PDF text only):
 - `tools/registry.py`: four tools (csv_lookup, calculator, current_date, weather) and `attach()`, which returns only the tools a brief requests. Unknown tool names raise an error. 7/7 passing, including a code-injection check on the calculator.
-- `forgeai/llm.py`: OpenAI-compatible `/v1/chat/completions` client. Default model `qwen2.5:3b-instruct` (`FORGEAI_MODEL` overrides it). Timeout, two retries on connection failure and HTTP 5xx, no retry on 4xx, call log at `runs/<run-id>/calls.jsonl`. 4/4 passing against a local fake server. The live smoke skipped: nothing accepted a connection on `FORGEAI_BASE_URL` (default `http://127.0.0.1:11434/v1`).
+- `forgeai/llm.py`: OpenAI-compatible `/v1/chat/completions` client. Default model `qwen2.5:3b-instruct` (`FORGEAI_MODEL` overrides it). Timeout, two retries on connection failure and HTTP 5xx, no retry on 4xx, call log at `runs/<run-id>/calls.jsonl`. 4/4 passing against a local fake server, plus `test_live_chat_completion_returns_text` passing against the live `qwen2.5:3b-instruct` endpoint at `http://127.0.0.1:11434/v1`.
 - `forgeai/retrieval.py`: paragraph chunking and BM25 for `.txt`, `.md`, `.csv`, and `.pdf`. 10/10 passing.
 - `forgeai/intake.py`: reads a brief, inventories the document folder (name, type, bytes, PDF pages, CSV rows), asks at most 5 clarifying questions, and writes `runs/<run-id>/requirements.json` and `requirements.md`. Prompts are in `prompts/intake/`. 12/12 passing with scripted stdin and a fake model. No live model call.
 - `forgeai/guard.py`: scores each must-answer topic with BM25 and checks a deterministic two-term match rule. A topic is unsupported when its best BM25 score is below the threshold or fewer than two of its non-stopword terms appear in the matched chunk. No model call. Recalibration against hand-written hard negatives (`unsupported_topics_hard.txt`): min supported score is 2.245001920848362, max hard-negative score is 5.933729242305885, overlap count is 18, and midpoint threshold is 4.089365581577123. The two-term rule catches 6 hard negatives. 11/11 guard tests passing. Known limitation: hard negatives that reuse multiple corpus terms can outscore supported topics and cannot be separated by BM25 alone.
 
 `pypdf`: the Python standard library cannot extract PDF text, and both approved demos are PDF-backed.
+`fpdf2`: writes synthesized supplier PDFs for demo 2 (`pypdf` cannot write PDFs); licensed under LGPL-3.0-or-later, and `Pillow`, `fonttools`, and `defusedxml` arrive through `fpdf2`.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -38,7 +39,7 @@ Built and tested (stdlib, plus `pypdf` for PDF text only):
 
 ## Blockers in this sandbox
 
-These notes describe the sandbox where the scaffold was drafted. They are not a measurement of this Windows machine. What this checkout verified is the test modules above. The live model call did not run.
+These notes describe the earlier sandbox where the initial scaffold was drafted. On this Windows machine, the live `qwen2.5:3b-instruct` endpoint at `http://127.0.0.1:11434/v1` is up and `test_live_chat_completion_returns_text` passes.
 
 - huggingface.co, ollama.com, and api.open-meteo.com are unreachable. Model weights cannot be downloaded here.
 - 2 CPU cores, 7.8 GB RAM, no GPU. Nothing useful runs locally here.

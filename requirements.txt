@@ -1,1 +1,5 @@
 pypdf==7.1.1
+fpdf2==2.8.2
+Pillow==13.0.0
+fonttools==4.69.1
+defusedxml==0.7.1

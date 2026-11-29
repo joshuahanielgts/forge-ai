@@ -125,7 +125,7 @@ class FakeServerTests(unittest.TestCase):
 
 
 class LiveSmokeTests(unittest.TestCase):
-    def test_skips_when_endpoint_is_absent(self):
+    def test_live_chat_completion_returns_text(self):
         base = os.environ.get("FORGEAI_BASE_URL", "http://127.0.0.1:11434/v1")
         parsed = urlparse(base)
         host = parsed.hostname or "127.0.0.1"
