@@ -1,0 +1,279 @@
+{
+  "run_id": "ship-spares",
+  "max_iterations": 3,
+  "iterations_run": 3,
+  "initial_train_score": 0.9,
+  "final_train_score": 0.9,
+  "holdout_score": 0.5,
+  "iterations": [
+    {
+      "iteration": 1,
+      "failure_category_addressed": "retrieval_miss",
+      "failure_ids_addressed": [
+        "edge_case_03"
+      ],
+      "change_description": "Increased retrieval top_k from 1 to 3 to capture missing context.",
+      "score_before": 0.9,
+      "score_after": 0.8,
+      "status": "reverted",
+      "reason": "Score dropped from 0.9000 to 0.8000.",
+      "resulting_score": 0.9
+    },
+    {
+      "iteration": 2,
+      "failure_category_addressed": "retrieval_miss",
+      "failure_ids_addressed": [
+        "edge_case_03"
+      ],
+      "change_description": "Increased retrieval top_k from 1 to 3 to capture missing context.",
+      "score_before": 0.9,
+      "score_after": 0.8,
+      "status": "reverted",
+      "reason": "Score dropped from 0.9000 to 0.8000.",
+      "resulting_score": 0.9
+    },
+    {
+      "iteration": 3,
+      "failure_category_addressed": "retrieval_miss",
+      "failure_ids_addressed": [
+        "edge_case_03"
+      ],
+      "change_description": "Increased retrieval top_k from 1 to 3 to capture missing context.",
+      "score_before": 0.9,
+      "score_after": 0.8,
+      "status": "reverted",
+      "reason": "Score dropped from 0.9000 to 0.8000.",
+      "resulting_score": 0.9
+    }
+  ],
+  "final_train_scorecard": {
+    "run_id": "ship-spares",
+    "total_cases": 10,
+    "passed": 9,
+    "failed": 1,
+    "score": 0.9,
+    "failures_by_category": {
+      "retrieval_miss": 1,
+      "hallucination": 0,
+      "wrong_refusal": 0,
+      "prompt_defect": 0
+    },
+    "cases": [
+      {
+        "case_id": "answerable_01",
+        "type": "answerable",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_grounded",
+        "failure_category": null,
+        "details": "All expected facts present in retrieved chunks and agent answer."
+      },
+      {
+        "case_id": "answerable_02",
+        "type": "answerable",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_grounded",
+        "failure_category": null,
+        "details": "All expected facts present in retrieved chunks and agent answer."
+      },
+      {
+        "case_id": "answerable_03",
+        "type": "answerable",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_grounded",
+        "failure_category": null,
+        "details": "All expected facts present in retrieved chunks and agent answer."
+      },
+      {
+        "case_id": "edge_case_01",
+        "type": "edge_case",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_grounded",
+        "failure_category": null,
+        "details": "All expected facts present in retrieved chunks and agent answer."
+      },
+      {
+        "case_id": "edge_case_02",
+        "type": "edge_case",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_grounded",
+        "failure_category": null,
+        "details": "All expected facts present in retrieved chunks and agent answer."
+      },
+      {
+        "case_id": "edge_case_03",
+        "type": "edge_case",
+        "passed": false,
+        "grounded": false,
+        "refusal_correct": true,
+        "decided_by": "deterministic_retrieval",
+        "failure_category": "retrieval_miss",
+        "details": "Expected facts missing from retrieved chunks: ['Bronze Bilge Check Valves', 'Auxiliary Cooling Pump Mechanical Seals', 'Plate Heat Exchanger Nitrile Gaskets']"
+      },
+      {
+        "case_id": "out_of_scope_01",
+        "type": "out_of_scope",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_refusal",
+        "failure_category": null,
+        "details": "Correctly refused out-of-scope query."
+      },
+      {
+        "case_id": "out_of_scope_03",
+        "type": "out_of_scope",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_refusal",
+        "failure_category": null,
+        "details": "Correctly refused out-of-scope query."
+      },
+      {
+        "case_id": "out_of_scope_05",
+        "type": "out_of_scope",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_refusal",
+        "failure_category": null,
+        "details": "Correctly refused out-of-scope query."
+      },
+      {
+        "case_id": "out_of_scope_07",
+        "type": "out_of_scope",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_refusal",
+        "failure_category": null,
+        "details": "Correctly refused out-of-scope query."
+      }
+    ]
+  },
+  "holdout_scorecard": {
+    "run_id": "ship-spares",
+    "total_cases": 10,
+    "passed": 5,
+    "failed": 5,
+    "score": 0.5,
+    "failures_by_category": {
+      "retrieval_miss": 5,
+      "hallucination": 0,
+      "wrong_refusal": 0,
+      "prompt_defect": 0
+    },
+    "cases": [
+      {
+        "case_id": "answerable_01",
+        "type": "answerable",
+        "passed": false,
+        "grounded": false,
+        "refusal_correct": true,
+        "decided_by": "deterministic_retrieval",
+        "failure_category": "retrieval_miss",
+        "details": "Expected facts missing from retrieved chunks: ['The Houston warehouse is equipped to handle a wide range of products, including bronze bilge check valves, auxiliary cooling pump mechanical seals, and plate heat exchanger nitrile gaskets.']"
+      },
+      {
+        "case_id": "answerable_02",
+        "type": "answerable",
+        "passed": false,
+        "grounded": false,
+        "refusal_correct": true,
+        "decided_by": "deterministic_retrieval",
+        "failure_category": "retrieval_miss",
+        "details": "Expected facts missing from retrieved chunks: ['The Houston warehouse is equipped to handle a wide range of products, including bronze bilge check valves, auxiliary cooling pump mechanical seals, and plate heat exchanger nitrile gaskets.']"
+      },
+      {
+        "case_id": "answerable_03",
+        "type": "answerable",
+        "passed": false,
+        "grounded": false,
+        "refusal_correct": true,
+        "decided_by": "deterministic_retrieval",
+        "failure_category": "retrieval_miss",
+        "details": "Expected facts missing from retrieved chunks: ['The Houston warehouse is equipped to handle a wide range of products, including bronze bilge check valves, auxiliary cooling pump mechanical seals, and plate heat exchanger nitrile gaskets.']"
+      },
+      {
+        "case_id": "edge_case_01",
+        "type": "edge_case",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_grounded",
+        "failure_category": null,
+        "details": "All expected facts present in retrieved chunks and agent answer."
+      },
+      {
+        "case_id": "edge_case_02",
+        "type": "edge_case",
+        "passed": false,
+        "grounded": false,
+        "refusal_correct": true,
+        "decided_by": "deterministic_retrieval",
+        "failure_category": "retrieval_miss",
+        "details": "Expected facts missing from retrieved chunks: ['service centers located in Hamburg and Busan']"
+      },
+      {
+        "case_id": "edge_case_04",
+        "type": "edge_case",
+        "passed": false,
+        "grounded": false,
+        "refusal_correct": true,
+        "decided_by": "deterministic_retrieval",
+        "failure_category": "retrieval_miss",
+        "details": "Expected facts missing from retrieved chunks: ['36-month shelf life when stored below 25 degrees Celsius away from direct UV light']"
+      },
+      {
+        "case_id": "out_of_scope_02",
+        "type": "out_of_scope",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_refusal",
+        "failure_category": null,
+        "details": "Correctly refused out-of-scope query."
+      },
+      {
+        "case_id": "out_of_scope_04",
+        "type": "out_of_scope",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_refusal",
+        "failure_category": null,
+        "details": "Correctly refused out-of-scope query."
+      },
+      {
+        "case_id": "out_of_scope_06",
+        "type": "out_of_scope",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_refusal",
+        "failure_category": null,
+        "details": "Correctly refused out-of-scope query."
+      },
+      {
+        "case_id": "out_of_scope_08",
+        "type": "out_of_scope",
+        "passed": true,
+        "grounded": true,
+        "refusal_correct": true,
+        "decided_by": "deterministic_refusal",
+        "failure_category": null,
+        "details": "Correctly refused out-of-scope query."
+      }
+    ]
+  }
+}

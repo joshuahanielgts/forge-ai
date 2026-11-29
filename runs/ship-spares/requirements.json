@@ -1,0 +1,85 @@
+{
+  "brief": "Build a ship spares procurement assistant for marine fleet buyers and technical superintendents. The assistant must answer questions about spare part numbers, unit prices, lead times, minimum order quantities, and supplier commercial terms (warranties, payment terms, dispatch hubs, certifications, core exchange, and storage rules) using only the spare parts catalogue CSV and the three supplier specification PDFs (NordSea Marine Supply, Kelvin-Vane Propulsion, and HarborWorks Valve & Seal). It must support arithmetic calculations for order totals and discounts, and must refuse out-of-scope requests such as competitor pricing not in the documents, personal crew HR records, or unverified vessel repair advice.",
+  "scope": "A ship spares procurement assistant for marine fleet buyers and technical superintendents.",
+  "audience": "Marine fleet buyers and technical superintendents",
+  "tone": "Professional and informative",
+  "must_answer": [
+    "spare part numbers",
+    "unit prices",
+    "lead times",
+    "minimum order quantities",
+    "supplier commercial terms"
+  ],
+  "must_refuse": [
+    "competitor pricing not in the documents",
+    "personal crew HR records",
+    "unverified vessel repair advice"
+  ],
+  "questions": [
+    {
+      "question": "Is there any specific arithmetic calculations for order totals and discounts that need to be supported?",
+      "answer": null
+    },
+    {
+      "question": "Are there any specific supplier commercial terms that need to be included in the assistant's responses?",
+      "answer": null
+    },
+    {
+      "question": "Is there any information in the documents that should be excluded from the assistant's responses?",
+      "answer": null
+    },
+    {
+      "question": "Are there any specific vessel repair advice that should be excluded from the assistant's responses?",
+      "answer": null
+    },
+    {
+      "question": "Is there any other out-of-scope request that should be refused by the assistant?",
+      "answer": null
+    }
+  ],
+  "questions_truncated": false,
+  "questions_dropped": 0,
+  "document_inventory": [
+    {
+      "name": "brief.txt",
+      "type": "txt",
+      "bytes": 716,
+      "pages": null,
+      "rows": null,
+      "error": null
+    },
+    {
+      "name": "catalogue.csv",
+      "type": "csv",
+      "bytes": 1587,
+      "pages": null,
+      "rows": 11,
+      "error": null
+    },
+    {
+      "name": "harborworks_valve_seal.pdf",
+      "type": "pdf",
+      "bytes": 3408,
+      "pages": 2,
+      "rows": null,
+      "error": null
+    },
+    {
+      "name": "kelvin_vane_propulsion.pdf",
+      "type": "pdf",
+      "bytes": 2611,
+      "pages": 1,
+      "rows": null,
+      "error": null
+    },
+    {
+      "name": "nordsea_marine_supply.pdf",
+      "type": "pdf",
+      "bytes": 3560,
+      "pages": 2,
+      "rows": null,
+      "error": null
+    }
+  ],
+  "checkpoint": "skipped"
+}

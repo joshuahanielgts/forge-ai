@@ -1,0 +1,31 @@
+{
+  "run_id": "ship-spares",
+  "total_cases": 20,
+  "train_count": 10,
+  "holdout_count": 10,
+  "holdout_hash": "905612f1531f4ebb318b931bb9b5eec4e49fc04c02b5d33741c415d62ac0f89f",
+  "train_ids": [
+    "answerable_01",
+    "answerable_02",
+    "answerable_03",
+    "edge_case_01",
+    "edge_case_02",
+    "edge_case_03",
+    "out_of_scope_01",
+    "out_of_scope_03",
+    "out_of_scope_05",
+    "out_of_scope_07"
+  ],
+  "holdout_ids": [
+    "answerable_01",
+    "answerable_02",
+    "answerable_03",
+    "edge_case_01",
+    "edge_case_02",
+    "edge_case_04",
+    "out_of_scope_02",
+    "out_of_scope_04",
+    "out_of_scope_06",
+    "out_of_scope_08"
+  ]
+}
